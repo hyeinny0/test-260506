@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSS 통합 상담 시스템 — 업무 처리 노드 UI</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-page: #F8F9FA;
+  --bg-sidebar: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-color: #E5E7EB;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --blue: #2563EB;
+  --blue-light: #EFF6FF;
+  --green: #10B981;
+  --red: #EF4444;
+  --orange: #F59E0B;
+  --node-width: 350px; 
+  --gnb-dark: #333D4B;
+  --gnb-tab-bg: #404B5A;
+}
+
+body {
+  font-family: 'Inter', 'Pretendard', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  width: 100%;
+  min-width: 1920px; 
+  min-height: 1080px;
+  height: 100vh;
+  margin: 0 auto;
+  display: flex;
+  overflow: hidden;
+}
+
+/* --- Layout (LNB) --- */
+.sidebar { 
+    width: 72px; 
+    background: #FFF; 
+    border-right: 1px solid var(--border-color); 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    padding: 12px 0; 
+    z-index: 50; 
+    flex-shrink: 0;
+}
+.sidebar-item { 
+    width: 100%; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center; 
+    padding: 12px 0;
+    color: #374151; 
+    cursor: pointer; 
+    transition: all 0.2s; 
+    text-decoration: none;
+    white-space: nowrap;
+}
+.sidebar-item i { font-size: 22px; margin-bottom: 6px; }
+.sidebar-item span { font-size: 10px; font-weight: 500; letter-spacing: -0.5px; }
+.sidebar-item.active { color: var(--blue); }
+.sidebar-item:hover:not(.active) { background: #F3F4F6; color: #111827; }
+
+.main-container { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* --- GNB --- */
+.gnb-top {
+  height: 44px;
+  background: var(--gnb-dark);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: #FFF;
+  flex-shrink: 0;
+}
+.btn-start-consult {
+  border: 1px dotted rgba(255,255,255,0.6);
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.gnb-top-menu {
+  margin-left: auto;
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.9);
+}
+.gnb-top-menu span { white-space: nowrap; cursor: pointer; }
+
+.tab-bar {
+  height: 52px;
+  background: var(--gnb-tab-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.1);
+  flex-shrink: 0;
+}
+.count-dropdown {
+  background: #FFF;
+  border-radius: 20px;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.count-dropdown:hover {
+  background: #F3F4F6;
+}
+.consult-tab {
+  background: #FFF;
+  border-radius: 24px;
+  padding: 2px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  height: 38px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  white-space: nowrap;
+}
+.consult-tab.inactive {
+  background: rgba(255,255,255,0.15);
+  color: #FFF;
+  box-shadow: none;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #10B981; }
+
+.tab-chip {
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: 11px;
+  color: #4B5563;
+  display: flex;
+  align-items: center; gap: 6px;
+  white-space: nowrap;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.tab-chip.active { 
+    background: #4B5563; 
+    color: #FFF; 
+    border-color: #4B5563;
+    cursor: default;
+}
+
+.tab-count { background: #E5E7EB; color: #374151; border-radius: 10px; padding: 0 6px; font-size: 11px; font-weight: bold; }
+
+.user-info-bar {
+  height: 48px;
+  background: #FFF;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 13px;
+  gap: 16px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.user-name { font-weight: bold; font-size: 15px; }
+.user-meta { color: #6B7280; }
+.badge-personal { background: #FEE2E2; color: #EF4444; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+
+/* --- Content Layout --- */
+.content-body { flex: 1; display: flex; overflow: hidden; }
+.workspace { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+/* --- Node UI Styles --- */
+#canvas-outer { 
+    flex: 1; position: relative; overflow: hidden; background: #F2F1EE;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+/* Hand Tool Cursor Styles */
+#canvas-outer.hand-tool { cursor: grab !important; }
+#canvas-outer.panning { cursor: grabbing !important; }
+
+#canvas-inner { position: absolute; top: 0; left: 0; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); transform-origin: 0 0; }
+svg#svg-edges { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+
+.node {
+  position: absolute; width: var(--node-width); background: #FFF; border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); cursor: pointer;
+  transition: all 0.2s; opacity: 0.3;
+}
+.node.vis { opacity: 1; }
+.node.active { border: 2.5px solid var(--blue); box-shadow: 0 0 0 4px rgba(37,99,235,0.1); opacity: 1; z-index: 10; }
+.node.done { border: 2.5px solid var(--green); opacity: 1; }
+.node.skip { border: 2.5px solid var(--red); opacity: 0.8; }
+.node.editing { border: 2.5px solid var(--orange); opacity: 1; box-shadow: 0 0 0 4px rgba(245,158,11,0.15); z-index: 10; }
+.node.dim { opacity: 0.2; }
+.node.selected { border: 2px solid #F59E0B !important; }
+
+.nh { padding: 16px 12px; border-bottom: 1px solid #F3F4F6; display: flex; align-items: center; gap: 10px; border-radius: 12px 12px 0 0; }
+.ntitle { font-size: 16px; font-weight: 800; color: #1F2937; white-space: nowrap; }
+.nsub { font-size: 10px; color: #9CA3AF; white-space: nowrap; }
+.nb { padding: 12px; }
+
+/* --- HUD & Action Bar --- */
+#hud {
+    position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+    background: #FFF; border-radius: 99px; padding: 6px 12px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); z-index: 100;
+    border: 1px solid var(--border-color);
+}
+.hud-btn { padding: 6px 16px; border-radius: 99px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; white-space: nowrap; border: none; background: transparent; color: #4B5563; }
+.hud-btn.active { background: #111827; color: #FFF; }
+.hud-sep { width: 1px; height: 18px; background: #E5E7EB; flex-shrink: 0; }
+
+#step-dots { display: flex; align-items: center; }
+.s-circle { 
+    width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #D1D5DB; 
+    background: #FFF; display: flex; align-items: center; justify-content: center; 
+    font-size: 10px; font-weight: 800; color: #9CA3AF; transition: all 0.3s;
+}
+.s-circle.active { border-color: var(--blue); background: var(--blue); color: #FFF; }
+.s-circle.done { border-color: var(--green); background: var(--green); color: #FFF; }
+.s-line { width: 12px; height: 1.5px; background: #E5E7EB; }
+.s-line.done { background: var(--green); }
+
+.zbtn {
+    width: 28px; height: 28px; border-radius: 6px; border: 1px solid #E5E7EB;
+    background: transparent; cursor: pointer; font-size: 14px; color: #4B5563;
+    display: flex; align-items: center; justify-content: center; font-weight: 500;
+}
+.zbtn:hover { background: #F9FAFB; }
+.zbtn.active-tool { background: #4B5563; color: #FFF; border-color: #4B5563; }
+.zbtn.active-tool:hover { background: #374151; }
+
+#action-bar {
+    position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%);
+    background: #FFF; border-radius: 20px; padding: 16px 28px;
+    display: flex; align-items: center; gap: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    min-width: 600px; z-index: 100; border: 1px solid var(--border-color);
+    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.ab-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.ab-content { flex: 1; }
+.ab-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; }
+.ab-desc { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+/* --- Legend Area --- */
+#legend {
+    position: absolute; bottom: 110px; left: 16px;
+    background: #FFF; border-radius: 99px; padding: 8px 16px;
+    display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); z-index: 100;
+    border: 1px solid var(--border-color);
+    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #4B5563; white-space: nowrap; }
+.l-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* --- Floating Edit Panel --- */
+#edit-panel-ui {
+    position: absolute; top: 0; right: 0; width: 350px; 
+    bottom: 114px; /* 94px(footer) + 20px(gap) */
+    background: #FFF; border-left: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    border-bottom-left-radius: 12px;
+    display: none; flex-direction: column; z-index: 110;
+    box-shadow: -4px 4px 12px rgba(0,0,0,0.05);
+    transition: bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#edit-panel-ui.active { display: flex; }
+.ep-header { padding: 16px; border-bottom: 1px solid #F3F4F6; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.ep-body { flex: 1; overflow-y: auto; padding: 16px; }
+.ep-footer { padding: 12px 16px; border-top: 1px solid #F3F4F6; display: flex; gap: 8px; flex-shrink: 0; justify-content: flex-end; }
+.ep-label { font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.ep-input { width: 100%; padding: 8px 12px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 12px; margin-bottom: 16px; outline: none; }
+.ep-input:focus { border-color: var(--blue); }
+.ep-ta { width: 100%; padding: 8px 12px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 12px; margin-bottom: 16px; height: 80px; resize: none; }
+.color-swatch-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.2s; }
+.swatch.selected { border-color: #333D4B; transform: scale(1.1); }
+
+/* --- Right Communicator Panel --- */
+.right-panel { 
+    width: 360px; 
+    background: #FFF; 
+    border-left: 1px solid var(--border-color); 
+    display: flex; 
+    flex-direction: column; 
+    overflow-y: auto; 
+    flex-shrink: 0;
+    z-index: 50;
+}
+.comm-header-actions { padding: 20px; display: flex; justify-content: center; gap: 12px; }
+.circle-btn { width: 48px; height: 48px; border-radius: 50%; background: #F1F4F9; display: flex; align-items: center; justify-content: center; color: #333D4B; font-size: 16px; cursor: pointer; }
+.circle-btn.timer { background: #F1F4F9; font-size: 12px; font-weight: 800; color: #333D4B; }
+.comm-main-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #F3F4F6; border-bottom: 1px solid #F3F4F6; }
+.nav-btn { padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: #4B5563; border-right: 1px solid #F3F4F6; position: relative; }
+.nav-btn .ext-icon { position: absolute; top: 12px; right: 12px; font-size: 9px; color: #D1D5DB; }
+.consult-status-bar { padding: 12px 20px; text-align: center; font-size: 14px; border-bottom: 1px solid #F3F4F6; }
+.status-blue { color: #2563EB; font-weight: 700; margin-left: 8px; }
+.comm-tabs { display: flex; border-bottom: 1px solid #F3F4F6; background: #F9FAFB; }
+.comm-tab { flex: 1; padding: 12px 0; text-align: center; font-size: 12px; font-weight: 700; color: #9CA3AF; cursor: pointer; position: relative; }
+.comm-tab.active { color: #333D4B; background: #FFF; }
+.comm-tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #333D4B; }
+.comm-content { padding: 16px; background: #FFF; flex: 1; overflow-y: auto; }
+.label-card { background: #F1F4F9; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.label-tag { background: #D1D5DB; color: #4B5563; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+.label-text { font-size: 11px; color: #333D4B; font-weight: 500; line-height: 1.4; }
+.ai-comm-card { background: #F8FAFF; border: 1px solid #EFF6FF; border-radius: 12px; padding: 14px; margin-bottom: 12px; position: relative; }
+.ai-comm-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ai-comm-icon { width: 24px; height: 24px; background: #333D4B; border-radius: 50%; color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+.ai-comm-title { font-size: 13px; font-weight: 800; color: #111827; flex: 1; }
+
+.ai-comm-badge { background: #DBEAFE; color: #2563EB; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px; }
+.ai-comm-badge.gray { background: #F3F4F6; color: #6B7280; }
+.ai-comm-badge.red { background: #FEF2F2; color: #EF4444; border: 1px solid #FEE2E2; }
+
+.ai-comm-desc { font-size: 12px; color: #4B5563; font-weight: 500; margin-bottom: 10px; line-height: 1.5; }
+.ai-comm-chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.ai-chip { background: #FFF; border: 1px solid #D1D5DB; padding: 6px 12px; border-radius: 8px; font-size: 12px; color: #4B5563; display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.card-action-btn { background: #333D4B; color: #FFF; font-size: 11px; font-weight: 700; padding: 6px 12px; border-radius: 6px; display: flex; align-items: center; gap: 6px; margin-left: auto; margin-top: 4px; transition: 0.2s; }
+.card-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* --- Footer Area (Floating Widget Drag UI) --- */
+.footer-container {
+    position: absolute;
+    bottom: 0;
+    left: 16px;
+    right: 16px;
+    background: #FFF;
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+    display: flex;
+    flex-direction: column;
+    z-index: 200; /* Higher than legend */
+    height: 94px; /* Collapsed state: 56(header) + 38(widget top) */
+    transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.footer-info-bar { 
+    height: 56px; 
+    padding: 0 20px; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    cursor: ns-resize; /* Drag handle indicator */
+    flex-shrink: 0;
+}
+.ai-circle-icon { width: 24px; height: 24px; background: #333D4B; border-radius: 50%; color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+.footer-info-text { font-size: 14px; font-weight: 600; color: #111827; }
+.footer-badge { border: 1px solid #D1D5DB; padding: 4px 12px; border-radius: 20px; font-size: 12px; color: #4B5563; font-weight: 500; display: flex; align-items: center; gap: 8px; margin-left: 8px; }
+.footer-badge .count { background: #404B5A; color: #FFF; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; }
+.footer-add-btn { margin-left: auto; font-size: 13px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+
+.bottom-widgets { 
+    height: calc(100% - 56px); 
+    display: flex; 
+    padding: 0 20px; 
+    gap: 10px; 
+    justify-content: center;
+    background: transparent; 
+    align-items: flex-end; 
+    overflow: hidden;
+    position: relative;
+}
+
+.widget-card { 
+    width: 315px;
+    height: 100%;
+    flex: none;
+    background: #FFF; 
+    border: 1px solid #E5E7EB; 
+    border-bottom: none;
+    border-radius: 8px 8px 0 0; 
+    padding: 0; 
+    display: flex; 
+    flex-direction: column; 
+    cursor: default;
+}
+.widget-header { 
+    height: 38px; 
+    display: flex; 
+    flex-direction: row; 
+    justify-content: space-between; 
+    align-items: center;
+    padding: 0 16px;
+    border-bottom: 1px solid transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.expanded .widget-header { border-bottom-color: #F3F4F6; }
+
+.widget-title { font-size: 13px; font-weight: 700; color: #111827; display: flex; align-items: center; gap: 6px; }
+.widget-actions { display: flex; align-items: center; gap: 10px; color: #9CA3AF; font-size: 13px; }
+.widget-actions i { cursor: pointer; transition: 0.2s; }
+.widget-actions i:hover { color: #4B5563; }
+.w-icon-active { color: #5B21B6 !important; background: #EDE9FE; padding: 4px; border-radius: 4px; font-size: 11px !important; }
+
+/* Widget Inner Body Content */
+.widget-body {
+    padding: 16px;
+    flex: 1;
+    overflow-y: auto;
+    background: #FFF;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Nav Arrows for Footer */
+.footer-nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 32px;
+    color: #D1D5DB;
+    cursor: pointer;
+    transition: 0.2s;
+    opacity: 0;
+    pointer-events: none;
+}
+.expanded .footer-nav-arrow { opacity: 1; pointer-events: auto; }
+.footer-nav-arrow:hover { color: #9CA3AF; }
+.footer-nav-arrow.left { left: 40px; }
+.footer-nav-arrow.right { right: 40px; }
+
+/* --- Simulator Modal --- */
+#simulator-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 500;
+    display: none; align-items: center; justify-content: center;
+}
+#simulator-overlay.open { display: flex; }
+#simulator-modal {
+    width: 1080px; height: 740px; background: #FFF; border-radius: 12px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+}
+.sim-header {
+    height: 48px; background: #F3F4F6; display: flex; align-items: center; 
+    padding: 0 16px; border-bottom: 1px solid #E5E7EB; gap: 8px; flex-shrink: 0;
+}
+.sim-header-title-wrap { flex: 1; display: flex; align-items: center; gap: 8px; }
+.sim-header-title { font-size: 14px; font-weight: bold; color: #111827; }
+.sim-header-actions { display: flex; gap: 12px; color: #6B7280; }
+
+.sim-body { flex: 1; display: flex; overflow: hidden; }
+.sim-sidebar { width: 240px; background: #FFF; border-right: 1px solid #E5E7EB; display: flex; flex-direction: column; flex-shrink: 0; }
+.sim-sb-tabs { display: flex; border-bottom: 1px solid #F3F4F6; }
+.sim-sb-tab { flex: 1; text-align: center; padding: 10px 0; font-size: 11px; font-weight: bold; color: #9CA3AF; cursor: pointer; border-bottom: 2px solid transparent; }
+.sim-sb-tab.active { color: var(--blue); border-color: var(--blue); }
+
+.sim-sb-content { flex: 1; overflow-y: auto; padding: 12px; }
+.sim-item-card { border: 1px solid #E5E7EB; border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #FFF; position: relative; }
+.sim-item-card.ai { background: #F5F7FF; border-color: #D1D9FF; }
+.ai-badge-sm { background: #378ADD; color: #FFF; font-size: 8px; font-weight: bold; padding: 1px 4px; border-radius: 2px; }
+
+.sim-sb-footer { padding: 12px; border-top: 1px solid #F3F4F6; flex-shrink: 0; }
+.sim-sb-footer .apply-btn { width: 100%; background: #1E3A8A; color: #FFF; padding: 10px 0; border-radius: 8px; font-size: 14px; font-weight: bold; border: none; cursor: pointer; }
+.sim-sb-footer .deselect { text-align: center; display: block; margin-top: 8px; color: #10B981; font-size: 11px; font-weight: bold; text-decoration: underline; cursor: pointer; }
+
+.sim-content { flex: 1; background: #F8FAFF; overflow-x: auto; display: flex; position: relative; }
+.sim-table { display: flex; flex: 1; padding: 24px; gap: 16px; min-width: 800px; }
+.sim-labels { width: 100px; display: flex; flex-direction: column; gap: 2px; padding-top: 110px; flex-shrink: 0; }
+.sim-label-row { height: 54px; display: flex; align-items: center; justify-content: flex-end; padding-right: 16px; font-size: 11px; font-weight: 700; color: #6B7280; }
+
+.sim-col { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 230px; max-width: 300px; }
+.sim-col-header { height: 110px; border-radius: 10px 10px 0 0; background: #FFF; border: 1px solid #E5E7EB; border-bottom: none; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 10px; flex-shrink: 0; }
+.sim-row { height: 54px; background: #FFF; border: 1px solid #E5E7EB; border-top: none; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; text-align: center; line-height: 1.4; flex-shrink: 0; }
+.sim-row.price-row { background: #378ADD; color: #FFF; font-weight: 800; font-size: 16px; border-color: #378ADD; }
+.sim-row.ai-msg { height: auto; min-height: 100px; padding: 12px; background: #F5F7FF; border-color: #D1D9FF; font-size: 10px; font-weight: bold; color: #333D4B; text-align: left; justify-content: flex-start; }
+.sim-add-simulation { border: 2px dashed #D1D5DB; background: rgba(255,255,255,0.4); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #9CA3AF; width: 180px; height: 440px; margin-top: 110px; flex-shrink: 0; cursor: pointer; }
+
+.sim-footer-btns { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px; margin-top: auto; flex-shrink: 0; }
+.sim-btn { width: 100%; padding: 8px 0; border-radius: 8px; font-size: 11px; font-weight: bold; border: 1px solid #E5E7EB; background: #FFF; height: 38px; }
+.sim-btn.blue { background: #1E3A8A; color: #FFF; border: none; }
+.sim-btn.grad { background: linear-gradient(to right, #8B5CF6, #6366F1); color: #FFF; border: none; }
+
+/* --- Utils --- */
+.btn { padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-color); transition: 0.2s; white-space: nowrap; }
+.btn-primary { background: var(--blue); color: #FFF; border: none; }
+.btn-danger { color: var(--red); border-color: var(--red); }
+#toast { position: fixed; bottom: 260px; left: 50%; transform: translateX(-50%); background: #111827; color: #FFF; padding: 10px 24px; border-radius: 99px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 1000; }
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-item"><i class="fas fa-th-large"></i><span>HOME</span></div>
+  <div class="sidebar-item"><i class="fas fa-search"></i><span>업무검색</span></div>
+  <div class="sidebar-item"><i class="fas fa-star"></i><span>즐겨찾기</span></div>
+  <div class="sidebar-item"><i class="fas fa-layer-group"></i><span>유틸리티</span></div>
+  <div class="sidebar-item"><i class="fas fa-ticket-alt"></i><span>TODO</span></div>
+  <div class="mt-auto w-full">
+    <div class="sidebar-item"><i class="fas fa-user-circle"></i><span>프로필</span></div>
+    <div class="sidebar-item"><i class="fas fa-cog"></i><span>설정</span></div>
+  </div>
+</aside>
+
+<main class="main-container">
+  <div class="gnb-top">
+    <div class="btn-start-consult"><i class="fas fa-plus"></i> 상담시작</div>
+    <div class="gnb-top-menu"><span>소식라운지</span><span>실적관리</span><span>고객관리</span><span>매장관리</span></div>
+  </div>
+  <div class="tab-bar">
+    
+    <div class="relative flex items-center">
+      <div class="count-dropdown cursor-pointer" onclick="toggleCustomerList()">
+          3 <i class="fas fa-chevron-down text-gray-400 text-xs ml-1"></i>
+      </div>
+      
+      <!-- Customer List Layer Popup -->
+      <div id="customer-list-popup" class="absolute top-[44px] left-0 bg-white rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.12)] w-[300px] z-[999] hidden flex-col border border-gray-100 pb-2">
+        <div class="px-5 py-4 text-[14px] font-extrabold text-gray-900 border-b border-gray-100 flex items-center">
+            전체 고객 리스트 (4)
+        </div>
+        <div class="flex flex-col mt-1">
+            <!-- List Item 1 -->
+            <div class="flex items-center px-5 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
+                <div class="flex items-center justify-center w-[20px] shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+                </div>
+                <div class="w-2.5 h-2.5 rounded-full bg-[#10B981] shrink-0 ml-1.5"></div>
+                <div class="flex items-center gap-2 flex-1 ml-2.5 text-[14px]">
+                    <span class="font-extrabold text-gray-900">김지훈</span>
+                    <span class="text-gray-300 text-[12px] font-normal">|</span>
+                    <span class="text-gray-700 font-medium text-[13px]">요금제 변경</span>
+                </div>
+                <div class="w-[24px] h-[24px] rounded-full bg-gray-200 flex items-center justify-center text-[12px] font-bold text-gray-800 shrink-0 ml-2">3</div>
+            </div>
+            
+            <!-- List Item 2 -->
+            <div class="flex items-center px-5 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
+                <div class="flex items-center justify-center w-[20px] shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 9l6 6"></path><path d="M15 9l-6 6"></path></svg>
+                </div>
+                <div class="w-2.5 h-2.5 rounded-full bg-gray-300 shrink-0 ml-1.5"></div>
+                <div class="flex items-center gap-2 flex-1 ml-2.5 text-[14px]">
+                    <span class="font-extrabold text-gray-900">전동민</span>
+                    <span class="text-gray-300 text-[12px] font-normal">|</span>
+                    <span class="text-gray-700 font-medium text-[13px]">잔여 데이터 조회</span>
+                </div>
+                <div class="w-[24px] h-[24px] rounded-full bg-gray-200 flex items-center justify-center text-[12px] font-bold text-gray-800 shrink-0 ml-2">2</div>
+            </div>
+            
+            <!-- List Item 3 -->
+            <div class="flex items-center px-5 py-3 hover:bg-gray-50 cursor-pointer transition-colors">
+                <div class="flex items-center justify-center w-[20px] shrink-0">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FB923C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 9l6 6"></path><path d="M15 9l-6 6"></path></svg>
+                </div>
+                <div class="w-2.5 h-2.5 rounded-full bg-gray-300 shrink-0 ml-1.5"></div>
+                <div class="flex items-center gap-2 flex-1 ml-2.5 text-[14px]">
+                    <span class="font-extrabold text-gray-900">박지은</span>
+                    <span class="text-gray-300 text-[12px] font-normal">|</span>
+                    <span class="text-gray-700 font-medium text-[13px]">신규 가입</span>
+                </div>
+                <div class="w-[24px] h-[24px] rounded-full bg-gray-200 flex items-center justify-center text-[12px] font-bold text-gray-800 shrink-0 ml-2">5</div>
+            </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="consult-tab">
+      <i class="fas fa-shield-alt text-blue-400 text-sm"></i><div class="status-dot"></div><span class="font-bold">김지훈</span>
+      <div id="gnb-chips-container" class="flex gap-2 ml-2">
+        <div id="tab-plan-change" class="tab-chip active" onclick="switchToPlanTask()">요금제 변경 <i class="fas fa-times"></i></div>
+        <div class="tab-chip"><i class="fas fa-plus opacity-60"></i></div>
+      </div>
+      <i class="fas fa-times ml-2 opacity-40 cursor-pointer"></i>
+    </div>
+
+    <!-- 🚀 전동민 고객 Hover 탭 추가 영역 -->
+    <div class="consult-tab inactive relative group cursor-pointer">
+      <i class="fas fa-shield-alt text-blue-200 text-sm"></i>
+      <span>전동민 <span class="opacity-60 text-[11px]">| 소액결제 차단</span></span>
+      <div class="tab-count">2</div>
+      <i class="fas fa-times opacity-40 cursor-pointer text-[11px]"></i>
+      
+      <!-- 전동민 고객 Hover Layer Popup -->
+      <div class="absolute top-[44px] left-0 bg-white border border-gray-100 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.12)] w-[250px] z-[999] hidden group-hover:flex flex-col cursor-default">
+        <!-- Header -->
+        <div class="px-4 py-3 border-b border-dashed border-gray-300 flex justify-between items-center">
+            <span class="text-[14px] font-extrabold text-gray-900">전동민 고객님</span>
+            <span class="bg-[#D1F4E0] text-[#10B981] text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                <div class="w-2 h-2 rounded-full bg-[#10B981]"></div>상담 진행중
+            </span>
+        </div>
+        <!-- List -->
+        <div class="flex flex-col">
+            <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-50">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-check-circle text-[#60A5FA] text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">잔여 데이터 조회</span>
+                </div>
+                <span class="border border-[#BFDBFE] text-[#60A5FA] text-[11px] font-bold px-2.5 py-0.5 rounded-full">완료</span>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3.5">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-circle text-gray-300 text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">소액결제 차단</span>
+                </div>
+                <span class="bg-[#D1F4E0] text-[#10B981] text-[11px] font-bold px-2.5 py-0.5 rounded-full">진행중</span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="consult-tab inactive relative group cursor-pointer">
+      <i class="fas fa-shield-alt text-blue-200 text-sm"></i>
+      <span>박지은 <span class="opacity-60 text-[11px]">| 신규 가입</span></span>
+      <div class="tab-count">5</div>
+      <i class="fas fa-times opacity-40 cursor-pointer text-[11px]"></i>
+      
+      <!-- 🚀 박지은 고객 Hover Layer Popup -->
+      <div class="absolute top-[44px] left-0 bg-white border border-gray-100 rounded-xl shadow-[0_4px_24px_rgba(0,0,0,0.12)] w-[250px] z-[999] hidden group-hover:flex flex-col cursor-default">
+        <!-- Header -->
+        <div class="px-4 py-3 border-b border-dashed border-gray-300 flex justify-between items-center">
+            <span class="text-[14px] font-extrabold text-gray-900">박지은 고객님</span>
+            <span class="bg-[#D1F4E0] text-[#10B981] text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5">
+                <div class="w-2 h-2 rounded-full bg-[#10B981]"></div>상담 진행중
+            </span>
+        </div>
+        <!-- List -->
+        <div class="flex flex-col">
+            <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-50">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-check-circle text-[#60A5FA] text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">요금제 변경</span>
+                </div>
+                <span class="border border-[#BFDBFE] text-[#60A5FA] text-[11px] font-bold px-2.5 py-0.5 rounded-full">완료</span>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-50">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-circle text-gray-300 text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">가족결합</span>
+                </div>
+                <span class="bg-[#D1F4E0] text-[#10B981] text-[11px] font-bold px-2.5 py-0.5 rounded-full">진행중</span>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-50">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-circle text-gray-300 text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">번호이동</span>
+                </div>
+                <span class="bg-gray-100 text-gray-500 text-[11px] font-bold px-2.5 py-0.5 rounded-full">대기</span>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-50">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-circle text-gray-300 text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">요금관리</span>
+                </div>
+                <span class="bg-gray-100 text-gray-500 text-[11px] font-bold px-2.5 py-0.5 rounded-full">대기</span>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3.5">
+                <div class="flex items-center gap-2.5">
+                    <i class="far fa-circle text-gray-300 text-[16px]"></i>
+                    <span class="text-[14px] font-medium text-gray-800">청구정보 관리</span>
+                </div>
+                <span class="bg-gray-100 text-gray-500 text-[11px] font-bold px-2.5 py-0.5 rounded-full">대기</span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ml-auto flex items-center gap-6 text-white">
+      <div class="bg-white text-gray-800 rounded-full px-4 py-1.5 text-xs font-bold flex items-center gap-3">
+        <span>단골고객스케줄러</span> <span class="bg-gray-200 rounded-full w-5 h-5 flex items-center justify-center text-[10px]">2</span> <i class="fas fa-times opacity-40 cursor-pointer"></i>
+      </div>
+      <i class="fas fa-cog opacity-70 cursor-pointer text-lg"></i>
+    </div>
+  </div>
+
+  <div class="user-info-bar">
+    <i class="fas fa-user-circle text-gray-400 text-2xl"></i>
+    <span class="user-name">김지훈</span>
+    <span class="user-meta">| 40대 · 남 800424-1234567 tid001 개인</span>
+    <span class="badge-personal">Smile</span>
+    <div class="ml-auto flex gap-3">
+        <button class="px-4 py-1.5 border rounded text-xs hover:bg-gray-50 flex items-center gap-2"><i class="fas fa-keyboard"></i> 단축키</button>
+        <button id="user-status-btn" class="px-5 py-1.5 bg-gray-100 rounded text-xs font-bold text-gray-600">대기중</button>
+    </div>
+  </div>
+
+  <div class="content-body">
+    <section class="workspace">
+      <div id="canvas-outer">
+        <div id="canvas-inner"><svg id="svg-edges"></svg></div>
+        <div id="hud">
+          <button class="hud-btn active" id="btn-mode-ov" onclick="handleOverview()">전체 보기</button>
+          <button class="hud-btn" id="btn-mode-pr" onclick="setMode('process')">업무 처리</button>
+          <div class="hud-sep"></div>
+          <div id="step-dots"></div>
+          <div class="hud-sep"></div>
+          <span id="prog-txt" class="text-[11px] font-bold text-gray-500 min-w-[32px] text-center">0/8</span>
+          <div class="hud-sep"></div>
+          <button class="zbtn" onclick="adjustZoom(-0.1)">−</button>
+          <span id="zoom-text" class="text-[11px] font-medium text-gray-500 min-w hands-42px] text-center">100%</span>
+          <button class="zbtn" onclick="adjustZoom(0.1)">+</button>
+          <button class="zbtn px-2 w-auto" onclick="resetZoom()">맞춤</button>
+          <button class="zbtn" id="btn-hand-tool" onclick="toggleHandTool()"><i class="far fa-hand-paper"></i></button>
+        </div>
+
+        <div id="action-bar">
+          <div id="ab-icon" class="ab-icon" style="background: #F3F4F6;">📋</div>
+          <div class="ab-content">
+            <div id="ab-title" class="ab-title">준비됨</div>
+            <div id="ab-desc" class="ab-desc">업무 처리 모드를 시작하여 단계를 진행하세요.</div>
+          </div>
+          <div class="flex gap-3">
+            <button class="btn btn-danger" id="btn-skip" style="display:none;" onclick="handleSkip()">불가 처리</button>
+            <button class="btn" onclick="resetProcess()">처음부터</button>
+            <button class="btn btn-primary" id="btn-next" onclick="handleNext()">처리 시작</button>
+          </div>
+        </div>
+
+        <!-- Legend (범례) 영역 -->
+        <div id="legend">
+          <div class="leg-item"><div class="l-dot" style="background: #D1D5DB"></div> 대기</div>
+          <div class="leg-item"><div class="l-dot" style="background: var(--blue)"></div> 진행중</div>
+          <div class="leg-item"><div class="l-dot" style="background: var(--orange)"></div> 편집중</div>
+          <div class="leg-item"><div class="l-dot" style="background: var(--green)"></div> 완료</div>
+          <div class="leg-item"><div class="l-dot" style="background: var(--red)"></div> 불가</div>
+        </div>
+
+        <!-- Edit Panel UI -->
+        <div id="edit-panel-ui">
+            <div class="ep-header">
+                <div id="ep-icon-badge" class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:#F3F4F6">📋</div>
+                <div class="flex-1 overflow-hidden">
+                    <div id="ep-main-title" class="text-sm font-bold text-gray-800 truncate">노드 편집</div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Properties Edit</div>
+                </div>
+                <button class="w-8 h-8 flex items-center justify-center border rounded-lg text-gray-400 hover:bg-gray-50" onclick="closeEditPanel()">✕</button>
+            </div>
+            <div class="ep-body">
+                <label class="ep-label">기본 정보</label>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="ef-icon" class="ep-input mb-0 w-12 text-center" placeholder="아이콘">
+                    <input type="text" id="ef-title" class="ep-input mb-0 flex-1" placeholder="노드 제목">
+                </div>
+                <label class="ep-label">서브 설명</label>
+                <input type="text" id="ef-sub" class="ep-input" placeholder="Sub-title">
+                <label class="ep-label">상세 내용 (액션바 표시)</label>
+                <textarea id="ef-desc" class="ep-ta" placeholder="노드 상세 설명을 입력하세요"></textarea>
+                <label class="ep-label">배경 색상</label>
+                <div class="color-swatch-row" id="swatch-row"></div>
+                <input type="text" id="ef-bg" class="ep-input font-mono text-[10px]" placeholder="#RRGGBB">
+                <label class="ep-label">처리 방식</label>
+                <div class="flex items-center gap-2 p-3 bg-gray-50 rounded-lg mb-2">
+                    <input type="checkbox" id="ef-auto" class="w-4 h-4 accent-blue-600">
+                    <label for="ef-auto" class="text-xs font-bold text-gray-700">자동 처리</label>
+                    <div class="ml-auto flex items-center gap-1">
+                        <input type="number" id="ef-ms" class="w-16 border px-2 py-1 rounded text-xs" value="1200">
+                        <span class="text-[10px] text-gray-400 font-bold">ms</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ep-footer">
+                <button class="bg-[#1E3A8A] text-white px-6 py-2.5 rounded-lg text-xs font-bold shadow-sm" onclick="saveEdit()">저장</button>
+                <button class="border px-6 py-2.5 rounded-lg text-xs font-bold text-gray-500 hover:bg-gray-50" onclick="closeEditPanel()">닫기</button>
+            </div>
+        </div>
+      </div>
+      
+      <!-- 🚀 Footer Area (Floating Widget Drag UI) -->
+      <footer class="footer-container">
+        <div class="footer-info-bar">
+          <div class="ai-circle-icon">AI</div>
+          <div class="footer-info-text">김지훈 고객님과 정보를 공유하며 상담할 수 있어요</div>
+          <div class="footer-badge">공유 위젯 관리 <div class="count">7</div></div>
+          <div class="footer-add-btn"><i class="fas fa-plus-circle text-[#378ADD] text-lg"></i> 위젯추가</div>
+        </div>
+
+        <div class="bottom-widgets">
+          <!-- 좌우 네비게이션 화살표 -->
+          <div class="footer-nav-arrow left"><i class="fas fa-angle-left"></i></div>
+          <div class="footer-nav-arrow right"><i class="fas fa-angle-right"></i></div>
+
+          <!-- 위젯 1: 김지훈 -->
+          <div class="widget-card">
+            <div class="widget-header">
+                <div class="widget-title">김지훈 <i class="fas fa-chevron-right text-[10px] text-gray-400"></i></div>
+                <div class="widget-actions"><i class="fas fa-sort-amount-down"></i> <i class="fas fa-lock text-gray-400"></i></div>
+            </div>
+            <div class="widget-body text-[11px] text-gray-700">
+                <div class="text-gray-500 mb-2 font-medium">40대 · 남 · 가입 85개월</div>
+                <div class="flex gap-1.5 mb-4">
+                    <span class="bg-red-50 text-red-400 border border-red-100 px-1.5 py-0.5 rounded text-[9px] font-bold">Smile</span>
+                    <span class="bg-yellow-50 text-yellow-500 border border-yellow-100 px-1.5 py-0.5 rounded text-[9px] font-bold">VIP Gold</span>
+                    <span class="bg-blue-50 text-blue-500 border border-blue-100 px-1.5 py-0.5 rounded text-[9px] font-bold">USIM 보호가입</span>
+                    <span class="bg-gray-100 text-gray-500 border border-gray-200 px-1.5 py-0.5 rounded text-[9px] font-bold">5G이용</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center border-t border-b border-gray-100 py-3 mb-3 bg-gray-50/30">
+                    <div>
+                        <div class="text-[9px] text-gray-400 mb-1">월 청구금액</div>
+                        <div class="font-extrabold text-blue-600 text-[12px]">186,200원</div>
+                    </div>
+                    <div class="border-l border-r border-gray-100">
+                        <div class="text-[9px] text-gray-400 mb-1">LTV 순위</div>
+                        <div class="font-extrabold text-blue-600 text-[12px]">상위 12%</div>
+                    </div>
+                    <div>
+                        <div class="text-[9px] text-gray-400 mb-1">이탈위험</div>
+                        <div class="font-extrabold text-blue-600 text-[12px]">중위험</div>
+                    </div>
+                </div>
+                <div class="space-y-1.5 text-[10px]">
+                    <div class="flex"><span class="w-16 text-gray-400">생년월일</span> <span class="font-bold text-gray-800">960101-10***** (만 29세)</span></div>
+                    <div class="flex"><span class="w-16 text-gray-400">가입일자</span> <span class="font-bold text-gray-800">2010.03.07 (총 15년)</span></div>
+                    <div class="flex"><span class="w-16 text-gray-400">회선보유</span> <span class="font-bold text-gray-800">무선 2회선</span></div>
+                    <div class="flex"><span class="w-16 text-gray-400">대표회선</span> <span class="font-bold text-gray-800">010-1234-5678</span></div>
+                    <div class="flex"><span class="w-16 text-gray-400">통합 ID</span> <span class="font-bold text-gray-800">hong@sktelecom.com</span></div>
+                </div>
+            </div>
+          </div>
+
+          <!-- 위젯 2: 서비스상세정보 -->
+          <div class="widget-card">
+            <div class="widget-header">
+                <div class="widget-title">서비스상세정보(무선) <i class="fas fa-chevron-right text-[10px] text-gray-400"></i></div>
+                <div class="widget-actions"><i class="fas fa-sort-amount-down"></i> <i class="fas fa-lock text-gray-400"></i></div>
+            </div>
+            <div class="widget-body text-[10px]">
+                <div class="space-y-2.5">
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">가입일/해지일</span> <span class="font-bold text-gray-800">2023-05-15</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">번호이동</span> <span class="font-bold text-gray-800">KTF → SKT</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">단말기애칭/상태</span> <span class="font-bold text-gray-800">갤럭시 S24 Ultra</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">기변일/일수/개월</span> <span class="font-bold text-gray-800">2023-12-13/847일/28개월 7일</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">모델/HDV</span> <span class="font-bold text-gray-800">SM-S926N</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">일련번호/방식</span> <span class="font-bold text-gray-800">F4GJ20G00GPR/5G NSA</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">단말기/USIM</span> <span class="font-bold text-gray-800">5G(AOS 14)/5GN-H01</span></div>
+                    <div class="flex"><span class="w-24 text-blue-500 underline cursor-pointer">이용종류/등급</span> <span class="font-bold text-gray-800">일반(실버)/N</span></div>
+                </div>
+            </div>
+          </div>
+
+          <!-- 위젯 3: 납부정보 -->
+          <div class="widget-card">
+            <div class="widget-header">
+                <div class="widget-title">납부정보 <i class="fas fa-chevron-right text-[10px] text-gray-400"></i></div>
+                <div class="widget-actions"><i class="fas fa-sort-amount-down"></i> <i class="fas fa-lock text-gray-400"></i></div>
+            </div>
+            <div class="widget-body text-[10px]">
+                <div class="space-y-2.5">
+                    <div class="flex"><span class="w-20 text-blue-500 underline cursor-pointer">발행유형</span> <span class="font-bold text-gray-800">문자 요금안내서(SKT)</span></div>
+                    <div class="flex items-start"><span class="w-20 text-blue-500 underline cursor-pointer">청구주소</span> <span class="font-bold text-gray-800 flex-1 leading-tight">(22129) 인천 남구 염창로 94,<br>1306호(주안동, 현광2차아파트)</span></div>
+                    <div class="flex"><span class="w-20 text-blue-500 underline cursor-pointer">청구연락처</span> <span class="font-bold text-gray-800">010-1234-5678</span></div>
+                    <div class="flex"><span class="w-20 text-blue-500 underline cursor-pointer">납부방법</span> <span class="font-bold text-gray-800">카드자동 NH카드(김지훈)</span></div>
+                    <div class="flex"><span class="w-20 text-blue-500 underline cursor-pointer">납부주기/회차</span> <span class="font-bold text-gray-800">1회차/941117**************</span></div>
+                    <div class="flex items-center"><span class="w-20 text-blue-500 underline cursor-pointer">세금계산서</span> <span class="font-bold text-gray-800">N</span></div>
+                    <div class="flex items-center mt-2 ml-20">
+                        <input type="checkbox" class="w-3 h-3 border-gray-300 rounded mr-1"> <span class="text-gray-600">당월 미납 포함</span>
+                    </div>
+                </div>
+            </div>
+          </div>
+
+          <!-- 위젯 4: 청구 및 수납 내역 -->
+          <div class="widget-card">
+            <div class="widget-header">
+                <div class="widget-title">청구 및 수납 내역 <i class="fas fa-chevron-right text-[10px] text-gray-400"></i></div>
+                <div class="widget-actions"><i class="fas fa-sort-amount-down w-icon-active"></i> <i class="fas fa-lock text-gray-400"></i></div>
+            </div>
+            <div class="widget-body text-[10px]">
+                <div class="bg-red-50 p-3 rounded-lg mb-3 flex items-center justify-between border border-red-100">
+                    <div>
+                        <div class="font-extrabold text-gray-800 text-[12px]">총 미납금액 150,000원</div>
+                        <div class="text-[9px] text-gray-500 mt-0.5">당월 제외 미납 : 150,000원</div>
+                    </div>
+                    <div class="bg-red-200 text-red-500 px-2 py-0.5 rounded-full text-[9px] font-bold">1개월 미납</div>
+                </div>
+                <div class="space-y-3 px-1">
+                    <div class="flex justify-between items-center border-b border-dashed border-gray-100 pb-2">
+                        <div>
+                            <div class="font-bold text-blue-600">2025-10-31</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">서비스 1개</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-gray-800 text-[11px]">186,200원</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">미납 0원</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-dashed border-gray-100 pb-2">
+                        <div>
+                            <div class="font-bold text-blue-600">2025-09-30</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">서비스 1개</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-gray-800 text-[11px]">149,836원</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">미납 0원</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-dashed border-gray-100 pb-2">
+                        <div>
+                            <div class="font-bold text-blue-600">2025-08-31</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">서비스 1개</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-gray-800 text-[11px]">150,000원</div>
+                            <div class="text-[9px] text-red-500 font-bold mt-0.5">미납 150,000원</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pb-1">
+                        <div>
+                            <div class="font-bold text-blue-600">2025-07-31</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">서비스 1개</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-gray-800 text-[11px]">156,248원</div>
+                            <div class="text-[9px] text-gray-400 mt-0.5">미납 0원</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          </div>
+
+        </div>
+      </footer>
+    </section>
+
+    <aside class="right-panel">
+      <div class="comm-header-actions">
+          <div class="circle-btn timer">+3:30</div>
+          <div class="circle-btn"><i class="fas fa-microphone-slash"></i></div>
+          <div class="circle-btn"><i class="fas fa-th"></i></div>
+          <div class="circle-btn"><i class="fas fa-ellipsis-h"></i></div>
+      </div>
+      <div class="comm-main-nav">
+          <div class="nav-btn"><i class="fas fa-wand-magic-sparkles"></i><span>AI 에이전트</span><i class="fas fa-external-link-alt ext-icon"></i></div>
+          <div class="nav-btn"><i class="far fa-envelope-open"></i><span>수/발신함</span><i class="fas fa-external-link-alt ext-icon"></i></div>
+          <div class="nav-btn"><i class="far fa-comment-dots"></i><span>동료채팅</span><i class="fas fa-external-link-alt ext-icon"></i></div>
+      </div>
+      <div class="consult-status-bar"><strong>김지훈 고객</strong> <span class="status-blue">상담중</span></div>
+      <div class="comm-tabs">
+          <div class="comm-tab active">상담 컨텍스트</div>
+          <div class="comm-tab">AI 상담 지원 <i class="fas fa-external-link-alt ext-icon"></i></div>
+          <div class="comm-tab">STT <i class="fas fa-external-link-alt ext-icon"></i></div>
+      </div>
+      <div id="comm-intent-list" class="comm-content">
+          <div class="label-card"><div class="label-tag">고객 정보</div><div class="label-text">김지훈 고객님(010-1234-3456)<br>통화시작</div></div>
+          
+          <div class="ai-comm-card">
+            <div class="ai-comm-header">
+                <div class="ai-comm-icon">AI</div>
+                <div class="ai-comm-title">ARS 인입 카테고리 : 요금제 상담</div>
+                <i class="fas fa-chevron-up text-gray-300 ml-1"></i>
+            </div>
+            <div class="ai-comm-desc">데이터 사용량 증가, 요금제 검색 이력 있음</div>
+            <div class="ai-comm-chips">
+                <div class="ai-chip">요금제 변경 <i class="fas fa-check"></i></div>
+                <div class="ai-chip">할인 혜택 문의 <i class="fas fa-check"></i></div>
+            </div>
+          </div>
+
+          <div class="label-card"><div class="label-tag">고객 요청</div><div class="label-text">고객 대화에서 추출된 요청사항</div></div>
+
+          <div id="task-cards-container"></div>
+          
+          <div class="ai-comm-card" id="card-consult-after-waiting" style="opacity: 0.6;">
+            <div class="ai-comm-header">
+                <div class="ai-comm-icon">AI</div>
+                <div class="ai-comm-title">상담 후 처리</div>
+                <span class="ai-comm-badge gray">대기</span>
+                <i class="fas fa-chevron-down text-gray-300 ml-1"></i>
+            </div>
+          </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- Simulator Modal -->
+<div id="simulator-overlay">
+    <div id="simulator-modal">
+        <div class="sim-header">
+            <div class="sim-header-title-wrap">
+                <i class="fas fa-cube text-gray-500"></i>
+                <span class="sim-header-title">시뮬레이터 - 요금제</span>
+            </div>
+            <div class="sim-header-actions">
+                <i class="far fa-window-minimize cursor-pointer"></i>
+                <i class="far fa-window-restore cursor-pointer"></i>
+                <i class="fas fa-times cursor-pointer" onclick="closeSimulator()"></i>
+            </div>
+        </div>
+        <div class="sim-body">
+            <div class="sim-sidebar">
+                <div class="p-3 border-b">
+                    <div class="relative">
+                        <i class="fas fa-search absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 text-[10px]"></i>
+                        <input type="text" class="w-full border rounded-md py-1.5 pl-7 text-[11px] outline-none" placeholder="상품명 또는 키워드 검색">
+                    </div>
+                </div>
+                <div class="sim-sb-tabs">
+                    <div class="sim-sb-tab">단말</div><div class="sim-sb-tab">요금제</div><div class="sim-sb-tab">부가서비스</div><div class="sim-sb-tab active">구독</div>
+                </div>
+                <div class="sim-sb-content">
+                    <div class="flex gap-3 mb-3 text-[10px] font-bold"><span class="text-blue-600">추천</span> <span class="text-gray-400">단말</span> <span class="text-gray-400">요금제</span> <span class="text-gray-400">부가서비스</span></div>
+                    <div class="sim-item-card ai">
+                        <div class="flex justify-between items-start mb-1"><div class="flex gap-1 items-center"><span class="ai-badge-sm">AI추천</span><span class="text-[9px] text-gray-500 font-bold">요금제</span></div><i class="fas fa-check-circle text-blue-600 text-xs"></i></div>
+                        <div class="text-[11px] font-extrabold text-gray-800">국가대표 쿠폰팩 +</div><div class="text-[11px] font-bold text-gray-900 mt-0.5">7,900원</div>
+                        <div class="mt-2 bg-white border rounded px-2 py-1 flex justify-between items-center text-[9px]"><span class="text-gray-400">패스 선택</span><span class="font-bold">세븐일레븐/투썸 최대 30% 할인 <i class="fas fa-caret-down ml-1"></i></span></div>
+                    </div>
+                    <div class="sim-item-card ai">
+                        <div class="flex justify-between items-start mb-1"><div class="flex gap-1 items-center"><span class="ai-badge-sm">AI추천</span><span class="text-[9px] text-gray-500 font-bold">구독 서비스</span></div><i class="fas fa-circle text-gray-200 text-xs"></i></div>
+                        <div class="text-[11px] font-extrabold text-gray-800">A. 닷펫 프리미엄</div><div class="text-[11px] font-bold text-gray-900 mt-0.5">5,000원</div>
+                    </div>
+                    <div class="sim-item-card ai">
+                        <div class="flex justify-between items-start mb-1"><div class="flex gap-1 items-center"><span class="ai-badge-sm">AI추천</span><span class="text-[9px] text-gray-500 font-bold">구독 서비스</span></div><i class="fas fa-check-circle text-blue-600 text-xs"></i></div>
+                        <div class="text-[11px] font-extrabold text-gray-800">넷플릭스 프리미엄</div><div class="text-[11px] font-bold text-gray-900 mt-0.5">9,900원</div>
+                    </div>
+                </div>
+                <div class="sim-sb-footer"><button class="apply-btn">적용(1)</button><span class="deselect">1건 선택 해제</span></div>
+            </div>
+            <div class="sim-content">
+                <div class="sim-table">
+                    <div class="sim-labels">
+                        <div class="sim-label-row">월 이용요금</div><div class="sim-label-row">요금제</div><div class="sim-label-row">데이터</div><div class="sim-label-row">음성/문자</div><div class="sim-label-row">부가 / 혜택</div><div class="sim-label-row" style="height:60px">구독</div>
+                    </div>
+                    <div class="sim-col">
+                        <div class="sim-col-header"><span class="text-[12px] font-extrabold text-gray-800">현재 요금제</span><i class="fas fa-times absolute top-2 right-2 text-gray-300"></i></div>
+                        <div class="sim-row price-row">월 57,700원</div>
+                        <div class="sim-row"><div class="font-bold">0 청년 59 15업</div><div class="text-[10px] text-gray-500 font-bold">월 62,000원</div></div>
+                        <div class="sim-row font-extrabold">51GB +</div><div class="sim-row font-bold text-gray-700">무제한</div>
+                        <div class="sim-row"><div class="font-extrabold text-gray-800">총 3,300원</div><div class="flex gap-4 text-[9px] text-gray-400 mt-0.5"><span>펫케어 3,300원</span><span>선택약정 25% -15,500원</span></div></div>
+                        <div class="sim-row" style="height:60px"><div class="flex items-center gap-1 font-bold text-gray-800">국가대표 쿠폰팩 + <span class="bg-blue-600 text-white text-[8px] px-1 rounded">변경중</span></div></div>
+                        <div class="sim-row ai-msg"><div class="flex gap-1 items-center mb-1"><span class="bg-blue-900 text-white text-[8px] px-1 rounded">AI</span><span class="text-[10px] text-blue-700 font-bold">고객님과 87% 매칭 요금제</span></div>데이터 제공량이 최근 이용량에 적합합니다. 반려동물 관련 상품 '펫케어'를 추천합니다.</div>
+                        <div class="sim-footer-btns"><button class="sim-btn blue">현재 요금제 유지</button></div>
+                    </div>
+                    <div class="sim-col">
+                        <div class="sim-col-header"><div class="flex gap-1 items-center"><span class="bg-blue-900 text-white text-[8px] px-1 rounded">AI</span><span class="text-[12px] font-extrabold text-gray-800">시뮬레이션 1</span></div><i class="fas fa-times absolute top-2 right-2 text-gray-300"></i></div>
+                        <div class="sim-row price-row" style="background:#404B5A; border-color:#404B5A">월 59,700원</div>
+                        <div class="sim-row"><div class="font-bold">0 청년 59 36GB업</div><div class="text-[10px] text-gray-500 font-bold">월 64,000원</div></div>
+                        <div class="sim-row font-extrabold">72GB +</div><div class="sim-row font-bold text-gray-700">무제한</div>
+                        <div class="sim-row"><div class="font-extrabold text-gray-800">총 3,300원</div><div class="flex gap-4 text-[9px] text-gray-400 mt-0.5"><span>펫케어 3,300원</span><span>선택약정 25% -15,500원</span></div></div>
+                        <div class="sim-row" style="height:60px"><div class="font-bold text-gray-800 text-[11px]">국가대표 쿠폰팩 +</div><div class="flex items-center gap-1 font-bold text-gray-800 text-[11px]">넷플릭스 프리미엄 <span class="bg-gray-200 text-gray-600 text-[8px] px-1 rounded">변경</span></div></div>
+                        <div class="sim-row ai-msg"><div class="flex gap-1 items-center mb-1"><span class="bg-blue-900 text-white text-[8px] px-1 rounded">AI</span><span class="text-[10px] text-blue-700 font-bold">고객님과 50% 매칭 요금제</span></div>데이터 제공량이 최근 이용량에 적합합니다. 반려동물 관련 상품 '펫케어'를 추천합니다.</div>
+                        <div class="sim-footer-btns"><button class="sim-btn">AI 추천 갱신</button><button class="sim-btn grad">이 구성으로 적용</button></div>
+                    </div>
+                    <div class="sim-add-simulation"><i class="far fa-file-alt text-4xl opacity-30"></i><div class="text-sm font-bold opacity-50">시뮬레이션 추가</div><div class="flex gap-1 mt-1"><i class="fas fa-plus-square text-2xl text-gray-300"></i><i class="fas fa-minus-square text-2xl text-gray-300"></i></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ── Data (Original 0430.html 데이터 완벽 보존) ── */
+const TASK_PLAN_CHANGE_NODES = [
+  { id: 'n1', title: '사전 체크', sub: '', icon: '📝', bg: '#EEEDFE', x: 80, y: 100, auto: true, ms: 1200, desc: '업무 처리 전 필수 항목을 확인합니다.', items: [{ text: '본인인증 확인 결과', state: 'idle' },{ text: '패밀리팩 결합 가입여부', state: 'idle' },{ text: '미성년자 여부 확인', state: 'idle' },{ text: '요금안내서 변경대상 확인', state: 'idle' },{ text: '서베이 대상 여부 확인', state: 'idle' }] },
+  { id: 'n2', title: '요금제 이용 현황', sub: '', icon: '📊', bg: '#EEEDFE', x: 530, y: 100, auto: false, desc: '고객의 현재 요금제 이용 정보 및 사용 패턴 분석 리포트를 확인합니다.', usageStatus: { number: '010-1234-5678', carrier: 'SKT / 일반이동전화', joinDate: '2013-07-22', plan: { name: '베이직플러스 75GB업', price: '68,000원', data: '99GB + 1Mbps', voice: '집/이동전화 무제한, 문자 기본 제공', history: '2024-01-30 / 서부1고객센터 / 이가은' }, aiAnalysis: ['데이터 제공량 대비 사용량 적음', '혜택/할인 미적용 상태'], summary: { base: '68,000원', actual: '68,000원' } } },
+  { id: 'n3', title: 'Validation Check', sub: '', icon: '🔍', bg: '#EEEDFE', x: 980, y: 100, auto: true, ms: 1200, desc: '변경 가능 여부를 최종 검증합니다.', items: [{ text: '복지자격확인', state: 'idle' },{ text: '초과과금여부 확인', state: 'idle' },{ text: '차액 정산금 여부 확인', state: 'idle' },{ text: '기타 사전 체크', state: 'idle' }] },
+  { id: 'n4', title: '변경할 요금제 선택', sub: '', icon: '📋', bg: '#EEEDFE', x: 1430, y: 100, auto: false, desc: '고객에게 최적화된 요금제를 추천하고 선택을 지원합니다.', planSelection: { recommended: { text: '고객 사용 패턴에 맞춘 요금제로 월 청구액 31%가 절감됩니다' }, selectedPlan: { name: '0 청년 59 15업', price: '62,000원', data: '51GB (소진 후 속도 1Mbps)', voice: '집/이동전화 무제한, 문자 기본제공' }, comparison: { saving: '-21,510원', current: { name: '베이직플러스 75GB업', price: '68,000원' }, new: { name: '0 청년 59 15업', price: '46,490원' } } } },
+  { id: 'n5', title: '요금제 변경 고지', sub: '', icon: '⚠️', bg: '#EEEDFE', x: 1880, y: 200, auto: false, desc: '요금제 변경에 따른 주요 고지 사항을 안내합니다.', planNotice: { feeInfo: [{ l: '예상위약금', v: '0원' },{ l: '변경 후 초과 과금액', v: '0원' },{ l: '단말지원금 차액 정산액', v: '0원' }], detailInfo: ['무료 : 부가서비스자동해지, 데이터절약모드, 긴급통화지원 (3종)'], guides: ['월중 요금제 변경시 초과 통화료가 부과될 수 있음','단, 변경전 사용량이 일할 계산된 제공량을 초과할 경우에 한함.','매월 1일부터 말일 사이에 요금제 변경 2회 이상, 선물하기 1회 이상을 할 경우 선물하기 비정상 사용으로 간주될 수 있습니다.'] } },
+  { id: 'n6', title: '부가서비스 확인', sub: '', icon: '➕', bg: '#EEEDFE', x: 2330, y: 100, auto: false, desc: '변경 전/후 부가서비스 비용 및 혜택을 확인합니다.', addonService: { oldPrice: '0원', newPrice: '3,300원', highlight: { name: '펫케어', price: '3,300원', desc: '반려동물의 라이프 사이클에 맞춘 케어 서비스' }, list: [{ name: '펫케어', date: '2026-04-12', plus: true },{ name: '데이터로밍차단', date: '2026-04-12', plus: true },{ name: '유심보호서비스', date: '2026-04-12', plus: false },{ name: '에이닷 전화 기본모드', date: '2026-04-12', plus: false },{ name: '휴대폰결제 이용동의', date: '2026-04-12', plus: false },{ name: 'AI 통화', date: '2026-04-12', plus: false }] } },
+  { id: 'n7', title: '할인/혜택 확인', sub: '', icon: '🎁', bg: '#EEEDFE', x: 2780, y: 100, auto: false, desc: '요금제 변경에 따른 할인 및 혜택 정보를 확인합니다.', benefitInfo: { oldDiscount: '0원', newDiscount: '-15,500원', highlight: { name: '기본료 할인', price: '-15,500원/월', desc: '선택약정 25% -15,500원 할인제공' }, list: [{ name: '기본료 할인', date: '2026-04-12', plus: true }] } },
+  { id: 'n8', title: '구독 확인', sub: '', icon: '🎟️', bg: '#EEEDFE', x: 3230, y: 100, auto: false, desc: '요금제 변경과 함께 제공되는 구독 서비스 내역을 확인합니다.', subscriptionInfo: { title: '국가대표 쿠폰팩 +', price: '7,900원', desc: '국가대표, 올바른 끼니 10,000원 쿠폰', pass: '세븐일레븐/투썸 최대 30% 할인', startDate: '2026.04.23', billingDay: '매월 7일' } }
+];
+
+const TASK_BILLING_NODES = [
+  { 
+    id: 'b1', title: '청구 회선/상품 목록 선택', sub: '', icon: '', bg: '#EEEDFE', x: 80, y: 100, auto: false, desc: '청구 정보를 조회할 회선을 선택합니다.',
+    billingSelector: { number: '010-1234-5678', carrier: 'SKT / 일반이동전화', status: '사용중', joinDate: '2013-07-22', plan: { name: '베이직플러스', price: '59,000원', data: '24GB (소진 후 속도 1Mbps)', voice: '집/이동전화 무제한, 문자 기본제공' }, aiAnalysis: '베이직플러스 요금제로 변경 예약 진행 중', summary: { planName: '요금제 (TB끼리 온가족무료)', planPrice: '월 59,000원', discount: '월 -17,700원', actual: '월 41,300원' } }
+  },
+  { 
+    id: 'b2', title: '예상청구 금액', sub: '', icon: '', bg: '#EEEDFE', x: 530, y: 100, auto: false, desc: '요금제 변경에 따른 당월 예상 청구 금액을 확인합니다.',
+    billingEstimate: { before: '41,300원/월', after: '41,300원/월', afterSub: '+ 월 청구금액 추가', details: [{ label: '변경 전 요금 (04.01 ~ 04.15 / 15일)', value: '20,650원/월' }, { label: '변경 후 요금 (04.16 ~ 04.30 / 15일)', value: '20,650원/월' }, { label: '혜택/할인 일할 적용', value: '-17,700원', highlight: true }], total: '45,430원' }
+  },
+  { 
+    id: 'b3', title: '청구정보 조회', sub: '', icon: '', bg: '#EEEDFE', x: 980, y: 100, auto: false, desc: '상세 청구 정보를 조회합니다.',
+    billingDetails: { billingNo: '6490576810', billingType: '일반', serviceNo: '010-1234-5678', address: '(22129) 인천 남구 염창로 94, 1306호(주안동, 현광2차아파트)', paymentInfo: '카드자동납부(NH)/매월 21일', issueType: 'Bill Letter', prevUnpaid: '0원', unpaidAmount: '0원', serviceCount: '2회선' }
+  }
+];
+
+const TASK_POST_CONSULT_NODES = [
+  { id: 'p1', title: '상담 업무 체크', sub: '', icon: '', bg: '#EEEDFE', x: 80, y: 100, auto: true, ms: 2000, desc: '진행된 상담 업무의 처리 결과를 최종 확인합니다.', items: [{ text: '요금제 상담', state: 'idle' }, { text: '청구정보 조회', state: 'idle' }] },
+  { 
+    id: 'p2', title: '고객 안내 LMS 예약 발송', sub: '', icon: '', bg: '#EEEDFE', x: 530, y: 100, auto: false, desc: '요금제 변경 예약내용이 포함된 메시지를 발송 예약합니다.',
+    lmsReservation: { topMsg: '고객 안내 LMS 발송이 예약되었습니다. 요금제 변경 예약내용이 포함된 메시지가 예약 시간에 발송됩니다.', reserveTime: '2026.07.01 09:00', preview: { title: '[SKT] 요금제 변경 완료 안내', greeting: '안녕하세요, 김지훈 고객님 고객님께서 예약하신 요금제 변경 처리가 완료되어 금일(7월1일)부터 새로운 요금제가 적용됩니다.', sectionTitle: '[변경 내용 안내]', planName: '5G 넷플릭스 요금제', applyDate: '2026-07-01(금요일)', targetNumber: '010-5312-****', bullets: ['요금제 변경 전일까지의 이용 금액과 금일부터의 일할 계산된 금액이 합산되어 익월 청구됩니다.', '결합할인 및 선택약정 혜택은 변경된 요금제 기준으로 자동 유지/갱신됩니다.'] } }
+  },
+  { 
+    id: 'p3', title: '상담 이력 자동 작성', sub: '', icon: '', bg: '#EEEDFE', x: 980, y: 100, auto: false, desc: '상담 내용이 시스템에 자동 기록됩니다.',
+    historyAutoRecord: { items: [{ label: '상품 목록', value: '0 청년 59 15업' }, { label: '상담유형', value: '신청/변경 요청' }, { label: '상담', value: '일반' }, { label: 'VOC 유형', value: '상담' }, { label: '고객 Care팀으로 전달', value: '제안' }], description: '상담 이력이 자동으로 작성되었습니다. 필요 시 이력 확인 및 추가 메모를 입력하세요.', linkText: '요금제 변경 및 가족 결합 적용' }
+  }
+];
+
+/* ── State ── */
+let NODES = [...TASK_PLAN_CHANGE_NODES];
+let currentTask = 'plan'; 
+let mode = 'overview', currentStep = -1, nodeStates = {}, zoomLevel = 1, editingId = null;
+let panX = 0, panY = 0, isSpacePressed = false, isPanning = false, panStartX = 0, panStartY = 0;
+let isHandToolMode = false;
+
+/* ── Customer List Dropdown Toggle ── */
+function toggleCustomerList() {
+    const popup = document.getElementById('customer-list-popup');
+    if (popup.classList.contains('hidden')) {
+        popup.classList.remove('hidden');
+        popup.classList.add('flex');
+    } else {
+        popup.classList.add('hidden');
+        popup.classList.remove('flex');
+    }
+}
+
+// Close the customer list popup when clicking outside of it
+document.addEventListener('click', function(event) {
+    const popup = document.getElementById('customer-list-popup');
+    const trigger = document.querySelector('.count-dropdown');
+    if (popup && !popup.classList.contains('hidden') && !popup.contains(event.target) && !trigger.contains(event.target)) {
+        popup.classList.add('hidden');
+        popup.classList.remove('flex');
+    }
+});
+
+/* ── Camera Logic (Fixed 300px offset from HUD) ── */
+function handleOverview() {
+    const o = document.getElementById('canvas-outer'), i = document.getElementById('canvas-inner'); 
+    if(!o || !i) return;
+    const minX = Math.min(...NODES.map(n => n.x)), maxX = Math.max(...NODES.map(n => n.x)) + 350;
+    const minY = Math.min(...NODES.map(n => n.y));
+    const cw = maxX - minX;
+    const padding = 120;
+    const sx = (o.offsetWidth - padding) / cw;
+    zoomLevel = Math.min(sx, 0.9); 
+    panX = (o.offsetWidth / 2) - ((minX + maxX) / 2) * zoomLevel;
+    panY = 300 - (minY * zoomLevel); 
+    i.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`; 
+    updateZoomText(); 
+}
+
+function resetCamera() { handleOverview(); }
+
+function resetZoom() { 
+    const o = document.getElementById('canvas-outer'), i = document.getElementById('canvas-inner');
+    if(!o || !i) return;
+    zoomLevel = 1.0; 
+    const minX = Math.min(...NODES.map(n => n.x)), maxX = Math.max(...NODES.map(n => n.x)) + 350;
+    const minY = Math.min(...NODES.map(n => n.y));
+    panX = (o.offsetWidth / 2) - ((minX + maxX) / 2);
+    panY = 300 - minY; 
+    i.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`; 
+    updateZoomText(); 
+}
+
+function focusCamera(n) { 
+    const o = document.getElementById('canvas-outer'), i = document.getElementById('canvas-inner'); 
+    if(!o || !i) return;
+    zoomLevel = 1.1;
+    panX = (o.offsetWidth / 2) - (n.x + 175) * zoomLevel;
+    panY = 300 - (n.y * zoomLevel);
+    i.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`; 
+    updateZoomText(); 
+}
+
+function adjustZoom(d) { const i = document.getElementById('canvas-inner'); if(!i) return; zoomLevel = Math.max(0.1, Math.min(2, zoomLevel + d)); i.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`; updateZoomText(); }
+function updateZoomText() { const el = document.getElementById('zoom-text'); if(el) el.innerText = Math.round(zoomLevel * 100) + '%'; }
+
+/* ── Initialization ── */
+function init() { 
+    initStates();
+    refreshAllNodes(); 
+    renderEdges(); 
+    updateStepDots(); 
+    updateCommunicator();
+    handleOverview(); 
+    initPanningListeners(); 
+    initEditPanelBase(); 
+    initFooterDrag(); // Footer Drag Initialization
+}
+
+function initStates() {
+    NODES.forEach(n => {
+        if (!nodeStates[n.id]) nodeStates[n.id] = 'idle';
+    });
+}
+
+function refreshAllNodes() {
+    const inner = document.getElementById('canvas-inner');
+    if(!inner) return;
+    inner.querySelectorAll('.node').forEach(el => el.remove());
+    NODES.forEach(n => {
+        let el = document.createElement('div');
+        el.className = 'node';
+        el.id = `node-${n.id}`; 
+        el.style.left = `${n.x}px`; 
+        el.style.top = `${n.y}px`; 
+        el.onclick = () => selectNode(n.id); 
+        inner.appendChild(el);
+        refreshNodeContent(n);
+    });
+}
+
+/* ── Node Rendering (Original 0430.html 로직 완벽 보존) ── */
+function refreshNodeContent(n) {
+    const el = document.getElementById(`node-${n.id}`);
+    if(!el) return;
+    const s = nodeStates[n.id];
+    el.className = `node vis ${s === 'editing' ? 'editing' : ''}`;
+    if (s === 'active') el.classList.add('active');
+    if (s === 'done') el.classList.add('done');
+    if (s === 'skip') el.classList.add('skip');
+    
+    let bodyHtml = `<div class="p-4 text-center text-gray-400 font-bold text-[11px]">상세 컨텐츠 대기 중...</div>`;
+    let headerStyle = `background: ${n.bg}`;
+    let headerIconHtml = '';
+
+    if (n.historyAutoRecord) {
+        const d = n.historyAutoRecord;
+        bodyHtml = `<div class="px-1 mb-5"><ul class="space-y-2 text-[13px] text-gray-700 font-medium">${d.items.map(item => `<li class="flex items-start gap-1"><span class="shrink-0">•</span><span>${item.label} : <span class="font-bold">${item.value}</span></span></li>`).join('')}</ul></div><div class="text-[13px] text-gray-700 font-medium leading-relaxed mb-4 px-1">${d.description}</div><div class="mb-6 px-1"><span class="text-[13px] font-extrabold text-blue-800 underline cursor-pointer">${d.linkText}</span></div><div class="flex gap-3"><button class="flex-1 bg-[#1E3A8A] text-white py-4 rounded-xl text-[15px] font-extrabold flex items-center justify-center gap-2 shadow-md" onclick="event.stopPropagation(); selectNode('${n.id}')">이력확인/메모추가</button><button class="flex-1 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-4 rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-2 shadow-lg" onclick="handleNext()">완료</button></div>`;
+    } else if (n.lmsReservation) {
+        const d = n.lmsReservation;
+        bodyHtml = `<div class="text-[12px] text-gray-500 font-medium leading-tight mb-4 px-1">${d.topMsg}</div><div class="flex items-center gap-2 mb-4 px-1"><span class="text-[13px] font-extrabold text-blue-600">예약 시간</span><i class="far fa-calendar-alt text-blue-400 text-[12px]"></i><span class="text-[13px] font-bold text-gray-700 ml-1">${d.reserveTime}</span></div><div class="bg-gray-100 rounded-2xl p-5 mb-6"><div class="flex items-center gap-2 mb-3 text-gray-600 font-bold text-[12px]"><i class="far fa-comment-alt"></i> 메시지 미리보기</div><div class="bg-white rounded-xl p-4 border border-gray-100 text-[11px] text-gray-700 leading-relaxed shadow-sm"><div class="font-extrabold mb-2">${d.preview.title}</div><div class="mb-4">${d.preview.greeting}</div><div class="font-extrabold mb-1">${d.preview.sectionTitle}</div><div class="flex justify-between mb-0.5"><span>변경 요금제</span> <span class="font-bold">${d.preview.planName}</span></div><div class="flex justify-between mb-0.5"><span>적용 일시</span> <span class="font-bold">${d.preview.applyDate}</span></div><div class="flex justify-between mb-3"><span>안내 수신번호</span> <span class="font-bold">${d.preview.targetNumber}</span></div><ul class="list-disc list-inside space-y-1 text-[10px] text-gray-500 font-medium">${d.preview.bullets.map(b => `<li>${b}</li>`).join('')}</ul></div></div><div class="flex gap-3"><button class="flex-1 bg-[#1E3A8A] text-white py-4 rounded-xl text-[15px] font-extrabold flex items-center justify-center gap-2 shadow-md" onclick="event.stopPropagation(); selectNode('${n.id}')">메세지 변경 <i class="far fa-edit"></i></button><button class="flex-1 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-4 rounded-xl text-[15px] font-extrabold shadow-lg" onclick="handleNext()">발송 예약</button></div>`;
+    } else if (n.billingDetails) {
+        const d = n.billingDetails;
+        bodyHtml = `<div class="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm"><div class="p-4 space-y-4"><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500">청구번호</span><span class="text-gray-900">${d.billingNo}</span></div><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500">청구유형</span><span class="text-gray-900">${d.billingType}</span></div><div class="flex justify-between items-start text-[12px] font-bold"><span class="text-gray-500 flex items-center gap-1">대표서비스번호 <i class="far fa-address-book text-blue-400"></i></span><span class="text-gray-900">${d.serviceNo}</span></div><div class="flex justify-between items-start text-[12px] font-bold"><span class="text-gray-500 flex items-center gap-1 shrink-0">청구주소 <i class="far fa-address-book text-blue-400"></i></span><span class="text-gray-900 text-right leading-tight ml-4">${d.address}</span></div><div class="flex justify-between items-start text-[12px] font-bold"><span class="text-gray-500 flex items-center gap-1 shrink-0">납부방법/주기 <i class="far fa-address-book text-blue-400"></i></span><span class="text-gray-900 text-right">${d.paymentInfo}</span></div><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500 flex items-center gap-1">청구서발행유형 <i class="far fa-address-book text-blue-400"></i></span><span class="text-gray-900">${d.issueType}</span></div><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500">전월미납</span><span class="text-gray-900">${d.prevUnpaid}</span></div><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500">미납금액</span><span class="text-gray-900">${d.unpaidAmount}</span></div><div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-500 flex items-center gap-1">서비스 수 <i class="far fa-address-book text-blue-400"></i></span><div class="flex items-center gap-2"><span class="bg-gray-200 text-gray-700 text-[10px] px-2 py-0.5 rounded-full">${d.serviceCount}</span><i class="fas fa-chevron-down text-gray-400 text-[10px]"></i></div></div></div></div><button class="w-full mt-6 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-4 rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-2 shadow-lg" onclick="handleNext()">확정 <i class="fas fa-arrow-right"></i></button>`;
+    } else if (n.billingEstimate) {
+        const d = n.billingEstimate;
+        bodyHtml = `<div class="border border-blue-50 rounded-2xl p-5 bg-white mb-6 flex items-center justify-between shadow-sm"><div class="text-center flex-1"><div class="text-[11px] text-gray-400 font-bold mb-1">변경 전</div><div class="text-[16px] font-extrabold text-gray-400">${d.before}</div></div><div class="px-2"><div class="w-8 h-8 rounded-full border border-gray-100 flex items-center justify-center text-gray-300"><i class="fas fa-arrow-right text-[12px]"></i></div></div><div class="text-center flex-1"><div class="text-[11px] text-gray-800 font-bold mb-1">변경 후</div><div class="text-[18px] font-extrabold text-red-500">${d.after}</div><div class="text-[10px] text-red-400 font-bold leading-tight mt-0.5">${d.afterSub}</div></div></div><div class="mb-5"><div class="text-[13px] font-extrabold text-gray-800 mb-3 px-1">일할 계산 적용 당월 예상액</div><div class="space-y-2 px-1">${d.details.map(item => `<div class="flex justify-between items-center text-[12px] font-bold"><span class="text-gray-700">${item.label}</span><span class="${item.highlight ? 'text-blue-500' : 'text-gray-800'}">${item.value}</span></div>`).join('')}</div></div><div class="border-t border-gray-900 pt-4 mb-6 flex justify-between items-end px-1"><div><div class="text-[14px] font-extrabold text-gray-800">당월 예상청구 금액</div><div class="text-[11px] text-gray-400 font-bold">(VAT포함)</div></div><div class="text-[24px] font-extrabold text-gray-900">${d.total}</div></div><button class="w-full bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-4 rounded-xl text-[16px] font-extrabold flex items-center justify-center gap-2 shadow-lg" onclick="handleNext()"> 확인 <i class="fas fa-arrow-right"></i></button>`;
+    } else if (n.billingSelector) {
+        const d = n.billingSelector;
+        bodyHtml = `<div class="bg-gray-100 rounded-lg p-3 mb-4 flex items-center justify-between"><span class="text-[11px] font-bold text-gray-600">회선/상품선택</span><div class="bg-white border rounded px-3 py-1 flex items-center gap-2"><span class="text-[12px] font-bold text-gray-800">${d.number}</span><i class="fas fa-caret-down text-gray-400 text-[10px]"></i></div></div><div class="flex items-center gap-2 mb-1 px-1"><span class="text-[13px] font-bold text-gray-800">${d.carrier}</span><span class="bg-green-500 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">${d.status}</span></div><div class="text-[11px] text-gray-400 mb-4 px-1">가입일 &nbsp; ${d.joinDate}</div><div class="border border-gray-100 rounded-xl p-4 bg-white mb-3 shadow-sm"><div class="flex gap-3 mb-2"><div class="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center text-blue-500"><i class="fas fa-chart-bar text-[14px]"></i></div><div class="flex-1"><div class="flex justify-between items-start"><span class="text-[13px] font-extrabold text-gray-800">${d.plan.name}</span><span class="text-[13px] font-bold text-gray-800">${d.plan.price}</span></div><div class="text-[10px] text-gray-500 mt-1">제공 데이터: ${d.plan.data}</div></div></div></div><div class="bg-[#F0F2FF] border border-blue-50 rounded-xl p-4 mb-4"><div class="flex gap-2 items-start"><div class="w-6 h-6 bg-blue-900 rounded-full flex items-center justify-center text-white text-[9px] font-bold shrink-0">AI</div><div class="flex-1"><div class="text-[11px] font-bold text-gray-800">맞춤 분석</div><div class="text-[10px] font-bold text-gray-700 mt-1 leading-tight"><ul class="list-disc list-inside"><li>${d.aiAnalysis}</li></ul></div></div></div></div><div class="bg-gray-50 rounded-xl p-4 mb-5"><div class="flex justify-between items-center mb-1"><span class="text-[11px] font-bold text-gray-700">${d.summary.planName}</span><span class="text-[11px] font-bold text-gray-800">${d.summary.planPrice}</span></div><div class="flex justify-between items-center pb-2 mb-2 border-b border-gray-200"><span class="text-[11px] font-bold text-gray-700">할인액</span><span class="text-[11px] font-bold text-red-500">${d.summary.discount}</span></div><div class="flex justify-between items-center pt-1"><span class="text-[13px] font-bold text-gray-800">실청구액</span><span class="text-[15px] font-extrabold text-gray-900">${d.summary.actual}</span></div></div><button class="w-full bg-[#333D4B] text-white py-3 rounded-lg text-[12px] font-bold flex items-center justify-center gap-2">회선 상세정보 <i class="fas fa-external-link-alt text-[10px] opacity-70"></i></button>`;
+    } else if (n.items) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`; 
+        bodyHtml = n.items.map(item => `<div class="flex items-center gap-3 px-4 py-3 border rounded-xl bg-white mb-2 last:mb-0 border-gray-100 shadow-sm transition-all duration-300" style="height: 48px;"><div class="flex items-center justify-center shrink-0">${item.state === 'done' ? '<i class="fas fa-check-circle text-green-500 text-[18px]"></i>' : item.state === 'loading' ? '<i class="fas fa-circle-notch fa-spin text-gray-400 text-[14px]"></i>' : '<div class="w-[18px] h-[18px] rounded-full border-2 border-gray-200"></div>'}</div><span class="text-[13px] font-bold text-gray-700 flex-1">${item.text}</span></div>`).join('');
+    } else if (n.usageStatus) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.usageStatus;
+        bodyHtml = `<div class="bg-gray-100 rounded-lg p-2 mb-3 flex items-center justify-between"><span class="text-[10px] font-bold text-gray-600">회선 선택</span><div class="flex gap-1 items-center"><span class="text-[10px] font-bold bg-white px-2 py-1 rounded border">${d.number} <i class="fas fa-caret-down text-[8px] text-gray-400"></i></span><button class="text-[9px] bg-gray-600 text-white px-2 py-1 rounded">변경</button></div></div><div class="flex items-center gap-2 mb-1 px-1"><span class="text-[10px] font-bold text-gray-700">${d.carrier}</span><span class="text-[8px] bg-green-100 text-green-600 px-2 py-0.5 rounded-full font-bold">사용중</span></div><div class="text-[10px] text-gray-400 mb-3 px-1">가입일 ${d.joinDate}</div><div class="border border-gray-200 rounded-xl p-3 bg-white mb-3 shadow-sm"><div class="flex gap-3 mb-2"><div class="w-8 h-8 bg-blue-50 rounded-full flex items-center justify-center text-blue-500"><i class="fas fa-chart-bar text-[14px]"></i></div><div class="flex-1"><div class="flex justify-between items-start"><span class="text-[11px] font-extrabold text-gray-800">${d.plan.name}</span><span class="text-[10px] font-bold text-gray-800">${d.plan.price}</span></div><div class="text-[9px] text-gray-500">제공 데이터: <span class="font-bold text-gray-700">${d.plan.data}</span></div></div></div><div class="text-[9px] text-gray-500 mb-1 leading-tight">${d.plan.voice}</div><div class="text-[9px] text-gray-400 border-t pt-1 mt-1">${d.plan.history}</div></div><div class="bg-blue-50 border border-blue-100 rounded-xl p-3 mb-3"><div class="flex gap-2 items-start"><div class="w-6 h-6 bg-blue-900 rounded-full flex items-center justify-center text-white text-[8px] font-bold shrink-0">AI</div><ul class="text-[10px] font-bold text-gray-800 space-y-1">${d.aiAnalysis.map(a => `<li class="flex items-start gap-1">· ${a}</li>`).join('')}</ul></div></div><div class="bg-indigo-50 rounded-xl p-3 mb-4 text-center"><div class="text-[10px] text-gray-500">요금제 월 ${d.summary.base}</div><div class="text-[11px] font-extrabold text-gray-800">실청구액 월 ${d.summary.actual}</div></div><button class="w-full bg-[#333D4B] text-white py-2.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-2">회선 상세정보 <i class="fas fa-chevron-down text-[9px]"></i></button>`;
+    } else if (n.planSelection) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.planSelection;
+        bodyHtml = `<div class="border border-gray-200 rounded-xl p-4 bg-white mb-3 shadow-sm relative"><div class="flex gap-3 items-start"><div class="w-7 h-7 bg-[#2563EB] rounded-full flex items-center justify-center text-white text-[10px] font-bold shrink-0">AI</div><div class="flex-1"><div class="text-[11px] font-bold text-gray-800 leading-tight">최적 요금제</div><div class="text-[10px] font-bold text-gray-700 mt-1">"${d.recommended.text}"</div></div><i class="fas fa-redo text-blue-400 text-[12px] cursor-pointer mt-1"></i></div></div><div class="border border-gray-200 rounded-xl p-4 bg-gray-50 mb-3 shadow-sm"><div class="flex gap-3 mb-3"><div class="w-9 h-9 bg-white rounded-full border flex items-center justify-center text-blue-500 shrink-0 shadow-xs"><i class="fas fa-chart-bar text-[16px]"></i></div><div class="flex-1 min-width-0"><div class="flex justify-between items-start"><span class="text-[13px] font-extrabold text-gray-900 truncate">${d.selectedPlan.name}</span><span class="text-[11px] font-extrabold text-gray-900">${d.selectedPlan.price}</span></div><div class="text-[10px] text-gray-500 mt-1">제공 데이터: <span class="font-bold text-gray-700">${d.selectedPlan.data}</span></div><div class="text-[10px] text-gray-500 mt-0.5">${d.selectedPlan.voice}</div></div></div><button class="w-full bg-[#333D4B] text-white py-2 rounded-lg text-[10px] font-bold flex items-center justify-center">상세 정보</button></div><div class="mb-3 relative"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-[12px]"></i><input type="text" class="w-full border border-gray-200 rounded-lg py-2.5 pl-9 pr-3 text-[11px] font-medium bg-white outline-none" placeholder="상품명 또는 키워드 검색"></div><div class="space-y-2 mb-4"><div class="flex items-center justify-between bg-gray-100 rounded-lg p-2"><span class="text-[11px] font-bold text-gray-800 ml-2">요금약정</span><div class="flex gap-1 items-center"><span class="text-[10px] font-bold bg-white px-3 py-1.5 rounded border min-w-[120px]">선택하세요 <i class="fas fa-caret-down text-[8px] text-gray-400 float-right mt-1"></i></span><button class="text-[10px] bg-gray-600 text-white px-3 py-1.5 rounded font-bold">변경</button></div></div><div class="flex items-center justify-between bg-gray-100 rounded-lg p-2"><span class="text-[11px] font-bold text-gray-800 ml-2">선택약정</span><div class="flex gap-1 items-center"><span class="text-[10px] font-bold bg-white px-3 py-1.5 rounded border min-w-[120px]">25% 할인 <i class="fas fa-caret-down text-[8px] text-gray-400 float-right mt-1"></i></span><button class="text-[10px] bg-gray-600 text-white px-3 py-1.5 rounded font-bold">변경</button></div></div></div><div class="border-2 border-dashed border-blue-800 rounded-xl p-4 bg-white mb-4"><div class="bg-[#EEF2FF] rounded-full py-2 px-4 text-center mb-3"><span class="text-[12px] font-extrabold text-[#1E3A8A]">매월 기본료 실질 절감액</span></div><div class="text-center mb-4"><span class="text-[28px] font-extrabold text-red-500">${d.comparison.saving}</span><i class="fas fa-arrow-down text-red-500 text-[20px] ml-1"></i></div><div class="space-y-2"><div class="flex justify-between text-[11px] font-bold"><span class="text-gray-500">${d.comparison.current.name}</span><span class="text-gray-400">${d.comparison.current.price}</span></div><div class="flex justify-between text-[12px] font-extrabold"><span class="text-gray-900">${d.comparison.new.name}</span><span class="text-gray-900">${d.comparison.new.price}</span></div></div></div><div class="flex gap-2"><button class="flex-1 bg-[#1E3A8A] text-white py-3 rounded-lg text-[13px] font-extrabold" onclick="showSimulator()">시뮬레이터</button><button class="flex-1 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-3 rounded-lg text-[13px] font-extrabold" onclick="handleNext()">확정</button></div>`;
+    } else if (n.planNotice) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.planNotice;
+        bodyHtml = `<div class="space-y-3"><div class="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm"><div class="bg-gray-100 px-3 py-2 text-[11px] font-bold text-gray-700">변경 후 과금 정보</div><div class="p-2 space-y-1">${d.feeInfo.map(f => `<div class="flex justify-between items-center px-2 py-1.5 hover:bg-gray-50 rounded cursor-pointer group"><span class="text-[11px] text-gray-600 font-medium">${f.l}</span><div class="flex items-center gap-2"><span class="text-[11px] font-extrabold text-gray-900">${f.v}</span><i class="fas fa-chevron-right text-[10px] text-gray-300 group-hover:text-gray-500"></i></div></div>`).join('')}</div></div><div class="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm"><div class="bg-gray-100 px-3 py-2 text-[11px] font-bold text-gray-700">변경 상세</div><div class="p-3 text-[11px] text-gray-700 leading-relaxed font-bold">요금제 변경시 유지되는 부가서비스<ul class="mt-1 text-gray-500 font-medium list-disc list-inside">${d.detailInfo.map(item => `<li>${item}</li>`).join('')}</ul></div></div><div class="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-sm"><div class="bg-gray-100 px-3 py-2 text-[11px] font-bold text-gray-700">안내문구</div><div class="p-3"><ul class="text-[10px] text-gray-600 space-y-1.5 font-medium leading-normal">${d.guides.map(g => `<li class="flex items-start gap-1.5"><span>•</span> <span>${g}</span></li>`).join('')}</ul></div></div></div>`;
+    } else if (n.addonService) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.addonService;
+        bodyHtml = `<div class="flex gap-2 mb-3"><div class="flex-1 border rounded-xl p-3 bg-white text-center"><div class="text-[10px] text-gray-400 font-bold mb-1">기존 부가서비스 비용</div><div class="text-[15px] font-extrabold text-gray-800">${d.oldPrice}</div></div><div class="flex-1 border rounded-xl p-3 bg-white text-center"><div class="text-[10px] text-gray-400 font-bold mb-1">변경 부가서비스 비용</div><div class="text-[15px] font-extrabold text-blue-600">${d.newPrice}</div></div></div><div class="border-2 border-[#534AB7] rounded-xl p-3 bg-white mb-4 relative shadow-sm"><div class="flex justify-between items-center mb-1"><span class="bg-[#3F51B5] text-white text-[9px] font-bold px-2 py-0.5 rounded">+ 추가</span><span class="text-[12px] font-extrabold text-gray-800">${d.highlight.price}</span></div><div class="text-[13px] font-extrabold text-gray-800 mb-1">${d.highlight.name}</div><div class="text-[10px] text-gray-400 font-medium">${d.highlight.desc}</div></div><div class="flex gap-2 mb-4"><button class="flex-1 bg-gray-100 text-gray-500 py-1.5 rounded-full text-[11px] font-bold">유료 (1)</button><button class="flex-1 bg-[#EEEDFE] text-[#534AB7] py-1.5 rounded-full text-[11px] font-bold">무료 (5)</button></div><div class="space-y-2 mb-5">${d.list.map(item => `<div class="flex justify-between items-center text-[11px] font-bold text-gray-700"><span class="flex items-center gap-1">${item.plus ? '<span class="text-blue-500">+</span> ' : ''}${item.name}</span><span class="text-gray-400 font-medium">${item.date}</span></div>`).join('')}</div><div class="flex gap-2"><button class="flex-1 bg-[#1E3A8A] text-white py-3 rounded-lg text-[13px] font-extrabold">추가/변경</button><button class="flex-1 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-3 rounded-lg text-[13px] font-extrabold">유지</button></div>`;
+    } else if (n.benefitInfo) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.benefitInfo;
+        bodyHtml = `<div class="flex gap-2 mb-3"><div class="flex-1 border rounded-xl p-3 bg-white text-center"><div class="text-[10px] text-gray-400 font-bold mb-1">기존 월 할인</div><div class="text-[15px] font-extrabold text-gray-800">${d.oldDiscount}</div></div><div class="flex-1 border rounded-xl p-3 bg-white text-center"><div class="text-[10px] text-gray-400 font-bold mb-1">변경 월 할인</div><div class="text-[15px] font-extrabold text-blue-500">${d.newDiscount}</div></div></div><div class="border-2 border-[#534AB7] rounded-xl p-3 bg-white mb-4 relative shadow-sm"><div class="flex justify-between items-center mb-1"><span class="bg-[#3F51B5] text-white text-[9px] font-bold px-2 py-0.5 rounded">+ 추가</span><span class="text-[12px] font-extrabold text-gray-800">${d.highlight.price}</span></div><div class="text-[13px] font-extrabold text-gray-800 mb-1">${d.highlight.name}</div><div class="text-[10px] text-gray-400 font-medium">${d.highlight.desc}</div></div><div class="space-y-2 mb-5 px-1">${d.list.map(item => `<div class="flex justify-between items-center text-[11px] font-bold text-gray-700"><span class="flex items-center gap-1 text-blue-600">${item.plus ? '<span>+</span> ' : ''}${item.name}</span><span class="text-gray-400 font-medium">${item.date}</span></div>`).join('')}</div><div class="flex gap-2"><button class="flex-1 bg-[#1E3A8A] text-white py-3 rounded-lg text-[13px] font-extrabold">추가/변경</button><button class="flex-1 bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-3 rounded-lg text-[13px] font-extrabold">유지</button></div>`;
+    } else if (n.subscriptionInfo) {
+        headerStyle = `background: #EEEDFE; border-bottom: none;`;
+        const d = n.subscriptionInfo;
+        bodyHtml = `<div class="border-2 border-[#534AB7] rounded-xl p-3 bg-white mb-4 relative shadow-sm"><div class="flex justify-between items-start mb-1"><span class="text-[13px] font-extrabold text-gray-800">${d.title}</span><span class="text-[13px] font-extrabold text-gray-800">${d.price}</span></div><div class="text-[11px] text-gray-500 font-medium mb-3">${d.desc}</div><div class="flex items-center gap-2 bg-white border rounded-lg px-3 py-2"><span class="text-[10px] text-gray-400 font-bold shrink-0">패스 선택</span><div class="flex-1 text-[11px] font-bold text-gray-800 text-center border-l ml-1 pl-2">${d.pass}</div><i class="fas fa-caret-down text-gray-400 text-[10px]"></i></div></div><div class="flex gap-2 mb-5"><button class="flex-1 bg-gray-100 text-gray-400 py-3 rounded-full text-[12px] font-bold">개별 결제</button><button class="flex-1 bg-[#EEEDFE] text-[#534AB7] py-3 rounded-full text-[12px] font-bold border border-[#D1D9FF]">통합 청구</button></div><div class="space-y-3 mb-6 px-1"><div class="flex justify-between items-center"><span class="text-[12px] font-bold text-gray-700">구독 시작일</span><div class="flex items-center gap-2 border rounded-lg px-3 py-1.5 bg-white"><span class="text-[11px] font-bold text-gray-800">${d.startDate}</span><i class="fas fa-caret-down text-gray-400 text-[10px]"></i></div></div><div class="flex justify-between items-center"><span class="text-[12px] font-bold text-gray-700">결제/청구일</span><span class="text-[12px] font-extrabold text-gray-900">${d.billingDay}</span></div></div><button class="w-full bg-gradient-to-r from-[#8B5CF6] to-[#6366F1] text-white py-3.5 rounded-xl text-[15px] font-extrabold shadow-lg">적용</button>`;
+    }
+
+    el.innerHTML = `<div class="nh" style="${headerStyle}"><div class="flex-1 overflow-hidden"><div class="ntitle">${n.title}</div>${n.sub ? `<div class="nsub">${n.sub}</div>` : ''}</div>${headerIconHtml}</div><div class="nb" style="${n.items || n.usageStatus || n.planSelection || n.planNotice || n.billingSelector || n.billingEstimate || n.billingDetails || n.historyAutoRecord || n.lmsReservation || n.addonService || n.benefitInfo || n.subscriptionInfo ? 'padding: 8px 12px 14px;' : ''}">${bodyHtml}</div>`;
+}
+
+function updateStatusBadge(text) {
+    const btn = document.getElementById('user-status-btn');
+    if (btn) btn.innerText = text;
+}
+
+/* ── Panning & Hand Tool ── */
+function toggleHandTool() {
+    isHandToolMode = !isHandToolMode;
+    const btn = document.getElementById('btn-hand-tool');
+    const outer = document.getElementById('canvas-outer');
+    
+    if (isHandToolMode) {
+        btn.classList.add('active-tool');
+        outer.classList.add('hand-tool');
+    } else {
+        btn.classList.remove('active-tool');
+        outer.classList.remove('hand-tool');
+    }
+}
+
+function initPanningListeners() {
+    const outer = document.getElementById('canvas-outer'); 
+    const inner = document.getElementById('canvas-inner');
+    
+    window.addEventListener('keydown', e => { 
+        if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { 
+            e.preventDefault(); 
+            isSpacePressed = true; 
+            outer.classList.add('hand-tool'); 
+        } 
+    });
+    
+    window.addEventListener('keyup', e => { 
+        if(e.code === 'Space') { 
+            isSpacePressed = false; 
+            if (!isHandToolMode) {
+                outer.classList.remove('hand-tool', 'panning'); 
+            }
+        } 
+    });
+    
+    outer.addEventListener('mousedown', e => { 
+        if(isSpacePressed || isHandToolMode) { 
+            isPanning = true; 
+            panStartX = e.clientX; 
+            panStartY = e.clientY; 
+            outer.classList.add('panning');
+            inner.style.transition = 'none'; 
+        } 
+    });
+    
+    window.addEventListener('mousemove', e => { 
+        if(isPanning) { 
+            const dx = e.clientX - panStartX; 
+            const dy = e.clientY - panStartY; 
+            panStartX = e.clientX; 
+            panStartY = e.clientY; 
+            panX += dx; 
+            panY += dy; 
+            inner.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomLevel})`; 
+        } 
+    });
+    
+    window.addEventListener('mouseup', () => { 
+        if(isPanning) { 
+            isPanning = false; 
+            outer.classList.remove('panning');
+            inner.style.transition = 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)'; 
+        } 
+    });
+}
+
+function renderEdges() {
+  const svg = document.getElementById('svg-edges'); 
+  svg.innerHTML = `<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#D1D5DB"/></marker></defs>`;
+  for(let i=0; i < NODES.length - 1; i++) {
+    const f=NODES[i], t=NODES[i+1]; 
+    const x1=f.x+350, y1=f.y+45, x2=t.x, y2=t.y+45, dx=Math.abs(x2-x1)*0.5;
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path"); 
+    path.setAttribute("d",`M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`); 
+    path.setAttribute("stroke", "#D1D5DB"); path.setAttribute("stroke-width","1.5"); path.setAttribute("fill","none"); path.setAttribute("marker-end","url(#arrow)"); 
+    svg.appendChild(path);
+  }
+}
+
+function setMode(m) {
+  mode = m; document.getElementById('btn-mode-ov').classList.toggle('active', m==='overview'); document.getElementById('btn-mode-pr').classList.toggle('active', m==='process');
+  if (m==='overview') { handleOverview(); updateStatusBadge('대기중'); closeEditPanel(); }
+  else if (currentStep === -1) { currentStep=0; startProcessStep(0); updateStatusBadge('처리중'); }
+}
+
+async function startProcessStep(idx) {
+  if (idx>=NODES.length) { finishProcess(); return; }
+  const n=NODES[idx]; currentStep = idx; nodeStates[n.id] = 'active'; updateUI(); focusCamera(n);
+  
+  if (n.items) { 
+      document.getElementById('btn-next').disabled = true; document.getElementById('btn-next').innerText = '데이터 확인 중...';
+      for (let i = 0; i < n.items.length; i++) { n.items[i].state = 'loading'; refreshNodeContent(n); await new Promise(r => setTimeout(r, 600)); n.items[i].state = 'done'; refreshNodeContent(n); }
+      completeProcessStep(idx);
+  } else if (n.auto) { 
+      document.getElementById('btn-next').disabled=true; 
+      setTimeout(()=>completeProcessStep(idx), n.ms||1200); 
+  } else { 
+      document.getElementById('btn-next').disabled=false; document.getElementById('btn-next').innerText='완료 확인 →'; 
+  }
+}
+
+function handleNext() { if (currentStep===-1) setMode('process'); else completeProcessStep(currentStep); }
+function completeProcessStep(idx) { nodeStates[NODES[idx].id]='done'; updateUI(); setTimeout(()=>startProcessStep(idx+1), 400); }
+
+function updateUI() {
+  NODES.forEach(n=>{ refreshNodeContent(n); });
+  if (currentStep>=0 && currentStep<NODES.length) { 
+      const n=NODES[currentStep]; 
+      document.getElementById('ab-icon').innerText=n.icon || '📋'; 
+      document.getElementById('ab-icon').style.background=n.bg; 
+      document.getElementById('ab-title').innerText=`${currentStep+1}단계: ${n.title}`; 
+      document.getElementById('ab-desc').innerText=n.desc; 
+  }
+  updateStepDots();
+}
+
+function updateStepDots() { 
+    const c = document.getElementById('step-dots'); c.innerHTML = ''; 
+    NODES.forEach((n, i) => {
+        const s = nodeStates[n.id]; const dot = document.createElement('div');
+        dot.className = `s-circle ${s === 'done' ? 'done' : i === currentStep ? 'active' : ''}`;
+        if (s === 'done') dot.innerHTML = '<i class="fas fa-check text-[10px]"></i>'; else dot.innerText = i + 1;
+        c.appendChild(dot);
+        if (i < NODES.length - 1) { const line = document.createElement('div'); line.className = `s-line ${s === 'done' ? 'done' : ''}`; c.appendChild(line); }
+    });
+    const doneCount = Object.values(nodeStates).filter(s => s === 'done').length; 
+    document.getElementById('prog-txt').innerText = `${doneCount}/${NODES.length}`;
+}
+
+function resetProcess() { 
+    currentStep = -1; 
+    NODES.forEach(n => nodeStates[n.id] = 'idle');
+    refreshAllNodes(); setMode('overview'); 
+    document.getElementById('ab-title').innerText = '준비됨'; document.getElementById('btn-next').innerText = '처리 시작'; updateStatusBadge('대기중');
+    updateCommunicator();
+}
+
+function updateCommunicator() {
+    const container = document.getElementById('task-cards-container');
+    if (currentTask === 'plan') {
+        container.innerHTML = `
+            <div class="ai-comm-card" id="card-plan-change">
+                <div class="ai-comm-header">
+                    <div class="ai-comm-icon">AI</div>
+                    <div class="ai-comm-title">요금제 상담</div>
+                    <span class="ai-comm-badge red">업무처리 중</span>
+                    <i class="fas fa-chevron-up text-gray-300 ml-1"></i>
+                </div>
+                <div class="ai-comm-desc">
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>데이터 사용량에 적합한 요금제로 변경을 원합니다. (잉여 데이터 多)</li>
+                        <li>반려동물 관련 혜택/부가서비스 검토를 제안합니다.</li>
+                    </ul>
+                </div>
+                <button class="card-action-btn" onclick="handleNext()" id="btn-comm-plan" style="background:#2563EB; color:#FFF;">요금제 상담 <i class="fas fa-check"></i></button>
+            </div>
+            <div class="ai-comm-card">
+                <div class="ai-comm-header">
+                    <div class="ai-comm-icon">AI</div>
+                    <div class="ai-comm-title">청구정보 조회</div>
+                    <span class="ai-comm-badge gray">대기</span>
+                    <i class="fas fa-chevron-down text-gray-300 ml-1"></i>
+                </div>
+            </div>
+        `;
+    } else if (currentTask === 'billing') {
+        container.innerHTML = `
+            <div class="ai-comm-card">
+                <div class="ai-comm-header">
+                    <div class="ai-comm-icon">AI</div>
+                    <div class="ai-comm-title">요금제 상담</div>
+                    <span class="ai-comm-badge gray">완료</span>
+                    <i class="fas fa-chevron-down text-gray-300 ml-1"></i>
+                </div>
+            </div>
+            <div class="ai-comm-card" id="card-billing-inquiry">
+                <div class="ai-comm-header">
+                    <div class="ai-comm-icon">AI</div>
+                    <div class="ai-comm-title">청구정보 조회</div>
+                    <span class="ai-comm-badge red">업무처리 중</span>
+                    <i class="fas fa-chevron-up text-gray-300 ml-1"></i>
+                </div>
+                <div class="ai-comm-desc">
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>요금제 변경 후 청구정보 업무 처리</li>
+                    </ul>
+                </div>
+                <button class="card-action-btn" onclick="switchToBillingTask()" id="btn-comm-billing" style="background:#2563EB; color:#FFF;">청구정보 조회 <i class="fas fa-check"></i></button>
+            </div>
+        `;
+    } else {
+        container.innerHTML = `
+            <div class="ai-comm-card">
+                <div class="ai-comm-header"><div class="ai-comm-icon">AI</div><div class="ai-comm-title">요금제 상담</div><span class="ai-comm-badge gray">완료</span><i class="fas fa-chevron-down text-gray-300 ml-1"></i></div>
+            </div>
+            <div class="ai-comm-card">
+                <div class="ai-comm-header"><div class="ai-comm-icon">AI</div><div class="ai-comm-title">청구정보 조회</div><span class="ai-comm-badge gray">완료</span><i class="fas fa-chevron-down text-gray-300 ml-1"></i></div>
+            </div>
+            <div class="ai-comm-card" id="card-post-consult">
+                <div class="ai-comm-header">
+                    <div class="ai-comm-icon">AI</div><div class="ai-comm-title">상담 후 처리</div><span class="ai-comm-badge red">업무처리 중</span><i class="fas fa-chevron-up text-gray-300 ml-1"></i>
+                </div>
+                <div class="ai-comm-desc">
+                    <ul class="list-disc list-inside space-y-1"><li>상담 완료 후 고객 안내 및 이력 등록 등 후속 업무 처리</li></ul>
+                </div>
+                <button class="card-action-btn" onclick="switchToPostConsultTask()" style="background:#2563EB; color:#FFF;">상담 후 업무 <i class="fas fa-check"></i></button>
+            </div>
+        `;
+        const waitingCard = document.getElementById('card-consult-after-waiting');
+        if(waitingCard) waitingCard.style.display = 'none';
+    }
+}
+
+function finishProcess() { 
+    showToast('업무 처리가 완료되었습니다.');
+    document.getElementById('ab-title').innerText = '업무 완료'; 
+    document.getElementById('btn-next').innerText = '최종 완료';
+    updateStatusBadge('처리완료');
+    
+    if (currentTask === 'plan') currentTask = 'billing';
+    else if (currentTask === 'billing') currentTask = 'post';
+    
+    updateCommunicator();
+}
+
+function switchToPlanTask() {
+    showToast('요금제 변경 업무로 이동합니다.');
+    const container = document.getElementById('gnb-chips-container');
+    container.querySelectorAll('.tab-chip').forEach(t => t.classList.remove('active'));
+    const planTab = document.getElementById('tab-plan-change');
+    if(planTab) planTab.classList.add('active');
+
+    NODES = [...TASK_PLAN_CHANGE_NODES];
+    currentStep = -1;
+    initStates();
+    refreshAllNodes();
+    renderEdges();
+    setMode('overview');
+    currentTask = 'plan';
+    updateCommunicator();
+}
+
+function switchToBillingTask() {
+    showToast('청구정보 조회 업무로 전환합니다.');
+    const container = document.getElementById('gnb-chips-container');
+    container.querySelectorAll('.tab-chip').forEach(t => t.classList.remove('active'));
+    
+    const existingBillingTab = document.getElementById('tab-billing-inquiry-gnb');
+    if(!existingBillingTab) {
+        const plusBtn = container.querySelector('.tab-chip i.fa-plus').parentElement;
+        const newTab = document.createElement('div');
+        newTab.id = 'tab-billing-inquiry-gnb';
+        newTab.className = 'tab-chip active';
+        newTab.onclick = () => switchToBillingTask();
+        newTab.innerHTML = `청구정보 조회 <i class="fas fa-times"></i>`;
+        container.insertBefore(newTab, plusBtn);
+    } else { 
+        existingBillingTab.className = 'tab-chip active'; 
+    }
+
+    NODES = [...TASK_BILLING_NODES];
+    currentStep = -1;
+    initStates();
+    refreshAllNodes();
+    renderEdges();
+    setMode('overview');
+    currentTask = 'billing';
+    updateCommunicator();
+}
+
+function switchToPostConsultTask() {
+    showToast('상담 후 처리 업무로 전환합니다.');
+    const container = document.getElementById('gnb-chips-container');
+    container.querySelectorAll('.tab-chip').forEach(t => t.classList.remove('active'));
+    
+    const existingPostTab = document.getElementById('tab-post-consult-gnb');
+    if(!existingPostTab) {
+        const plusBtn = container.querySelector('.tab-chip i.fa-plus').parentElement;
+        const newTab = document.createElement('div');
+        newTab.id = 'tab-post-consult-gnb';
+        newTab.className = 'tab-chip active';
+        newTab.onclick = () => switchToPostConsultTask();
+        newTab.innerHTML = `상담 후 처리 <i class="fas fa-times"></i>`;
+        container.insertBefore(newTab, plusBtn);
+    } else { 
+        existingPostTab.className = 'tab-chip active'; 
+    }
+
+    NODES = [...TASK_POST_CONSULT_NODES];
+    currentStep = -1;
+    initStates();
+    refreshAllNodes();
+    renderEdges();
+    setMode('overview');
+    currentTask = 'post';
+    updateCommunicator();
+}
+
+/* ── Node Selection & Edit Panel ── */
+function selectNode(id) { 
+    NODES.forEach(n => {
+        const nodeEl = document.getElementById(`node-${n.id}`);
+        if(nodeEl) nodeEl.classList.remove('selected');
+        if(nodeStates[n.id] === 'editing') nodeStates[n.id] = 'idle';
+    });
+    const el = document.getElementById(`node-${id}`);
+    if(el) el.classList.add('selected');
+
+    // 'n4' (변경할 요금제 선택) 노드는 편집 패널에서 제외
+    const editableNodes = ['n2', 'n6', 'n7', 'n8', 'b1', 'b2', 'b3', 'p1', 'p2', 'p3'];
+    if (editableNodes.includes(id)) {
+        nodeStates[id] = 'editing';
+        updateUI();
+        openEditPanel(id);
+    } else {
+        closeEditPanel();
+    }
+}
+
+function initEditPanelBase() {
+    const row = document.getElementById('swatch-row');
+    const colors=['#E6F1FB','#EEEDFE','#EAF3DE','#FAEEDA','#FCEBEB','#F0EFEB','#FFFFFF'];
+    if(row) {
+        row.innerHTML = '';
+        colors.forEach(c => {
+            const s = document.createElement('div');
+            s.className = 'swatch'; s.style.background = c;
+            s.onclick = () => { document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected')); s.classList.add('selected'); document.getElementById('ef-bg').value = c; };
+            row.appendChild(s);
+        });
+    }
+}
+
+function openEditPanel(id) {
+    editingId = id;
+    const n = NODES.find(x => x.id === id);
+    if (!n) return;
+    document.getElementById('edit-panel-ui').classList.add('active');
+    document.getElementById('ep-main-title').innerText = n.title;
+    document.getElementById('ep-icon-badge').innerText = n.icon || '📋';
+    document.getElementById('ef-icon').value = n.icon || '';
+    document.getElementById('ef-title').value = n.title;
+    document.getElementById('ef-sub').value = n.sub || '';
+    document.getElementById('ef-desc').value = n.desc || '';
+    document.getElementById('ef-bg').value = n.bg;
+    document.getElementById('ef-auto').checked = n.auto;
+    document.getElementById('ef-ms').value = n.ms || 1200;
+}
+
+function closeEditPanel() {
+    document.getElementById('edit-panel-ui').classList.remove('active');
+    if (editingId) {
+        if (nodeStates[editingId] === 'editing') nodeStates[editingId] = 'idle';
+        refreshNodeContent(NODES.find(n => n.id === editingId));
+    }
+    editingId = null;
+    NODES.forEach(n => {
+        const nodeEl = document.getElementById(`node-${n.id}`);
+        if(nodeEl) nodeEl.classList.remove('selected');
+    });
+}
+
+function saveEdit() {
+    const n = NODES.find(x => x.id === editingId);
+    if (!n) return;
+    n.icon = document.getElementById('ef-icon').value;
+    n.title = document.getElementById('ef-title').value;
+    n.sub = document.getElementById('ef-sub').value;
+    n.desc = document.getElementById('ef-desc').value;
+    n.bg = document.getElementById('ef-bg').value;
+    n.auto = document.getElementById('ef-auto').checked;
+    n.ms = parseInt(document.getElementById('ef-ms').value);
+    
+    refreshNodeContent(n);
+    updateUI();
+    showToast('변경사항이 저장되었습니다.');
+}
+
+function showToast(msg) { const t = document.getElementById('toast'); if(t) { t.innerText = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2000); } }
+
+function showSimulator() { document.getElementById('simulator-overlay').classList.add('open'); }
+function closeSimulator() { document.getElementById('simulator-overlay').classList.remove('open'); }
+
+/* ── Footer Drag Logic ── */
+function initFooterDrag() {
+    const footer = document.querySelector('.footer-container');
+    const handle = document.querySelector('.footer-info-bar');
+    const actionBar = document.getElementById('action-bar');
+    const legend = document.getElementById('legend');
+    const editPanel = document.getElementById('edit-panel-ui');
+    
+    let isDragging = false;
+    let startY = 0;
+    let startHeight = 0;
+    let isClick = true;
+
+    handle.addEventListener('mousedown', (e) => {
+        if(e.target.closest('.footer-add-btn') || e.target.closest('.count')) return; 
+        isDragging = true;
+        isClick = true;
+        startY = e.clientY;
+        startHeight = footer.offsetHeight;
+        
+        footer.style.transition = 'none';
+        if (actionBar) actionBar.style.transition = 'none';
+        if (legend) legend.style.transition = 'none';
+        if (editPanel) editPanel.style.transition = 'none';
+        
+        document.body.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dy = startY - e.clientY; 
+        if (Math.abs(dy) > 5) isClick = false; 
+        
+        let newHeight = startHeight + dy;
+        if (newHeight < 94) newHeight = 94; // Collapsed height
+        if (newHeight > 360) newHeight = 360; // Max expanded height
+        
+        footer.style.height = `${newHeight}px`;
+        
+        // 하단 위젯의 높이에 맞춰 액션바, 범례, 옵션 패널도 함께 위로 밀려 올라갑니다.
+        if (actionBar) actionBar.style.bottom = `${newHeight + 26}px`;
+        if (legend) legend.style.bottom = `${newHeight + 16}px`;
+        if (editPanel) editPanel.style.bottom = `${newHeight + 20}px`;
+        
+        if (newHeight > 200) {
+            footer.classList.add('expanded');
+        } else {
+            footer.classList.remove('expanded');
+        }
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        document.body.style.userSelect = '';
+        
+        footer.style.transition = 'height 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        if (actionBar) actionBar.style.transition = 'bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        if (legend) legend.style.transition = 'bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        if (editPanel) editPanel.style.transition = 'bottom 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+        
+        if (isClick) {
+            if (footer.classList.contains('expanded')) {
+                collapseFooter();
+            } else {
+                expandFooter();
+            }
+        } else {
+            if (footer.offsetHeight > 180) {
+                expandFooter();
+            } else {
+                collapseFooter();
+            }
+        }
+    });
+
+    // Make headers clickable to expand
+    document.querySelectorAll('.widget-header').forEach(header => {
+        header.addEventListener('click', () => {
+            if (!footer.classList.contains('expanded')) {
+                expandFooter();
+            }
+        });
+    });
+
+    function expandFooter() {
+        footer.style.height = '360px';
+        if (actionBar) actionBar.style.bottom = '386px';
+        if (legend) legend.style.bottom = '376px';
+        if (editPanel) editPanel.style.bottom = '380px';
+        footer.classList.add('expanded');
+    }
+
+    function collapseFooter() {
+        footer.style.height = '94px';
+        if (actionBar) actionBar.style.bottom = '120px';
+        if (legend) legend.style.bottom = '110px';
+        if (editPanel) editPanel.style.bottom = '114px';
+        footer.classList.remove('expanded');
+    }
+}
+
+window.onload = init;
+window.onresize = () => { if(mode === 'overview') resetCamera(); };
+</script>
+</body>
+</html>
